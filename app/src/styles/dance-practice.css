@@ -971,10 +971,6 @@ body.dp-focus-lock {
 
 /* ---------- Set up ---------- */
 
-.dp-setup-hint {
-	margin-top: 0.35rem;
-}
-
 .dp-setup-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -1567,10 +1563,6 @@ body.dp-focus-lock {
 	border-top: 1px solid var(--border);
 }
 
-.dp-setup .dp-setup-hint {
-	margin-top: 0;
-}
-
 .dp-setup-row {
 	flex-wrap: nowrap;
 	align-items: stretch;
@@ -1705,4 +1697,9 @@ body.dp-focus-lock {
 
 .dp .dp-step-name {
 	min-height: var(--dp-tap);
+}
+
+/* Breathing room between the card edge and the step name box. */
+.dp-step-row {
+	padding: 0.55rem 0.4rem 0.2rem 0.2rem;
 }
