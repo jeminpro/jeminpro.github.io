@@ -27,7 +27,7 @@ export const workout = getYamlToJsonData("./src/data/workout.yaml");
       {
         workout.exercises.map((exercise) => (
           <tr>
-            <td><a href={exercise.url}><Icon name="logos:youtube-icon"/></a></td>
+            <td><a href={exercise.url}><Icon name="youtube"/></a></td>
             <td>{exercise.name}</td>
             <td>{exercise.category}</td>
             <td>{exercise.level}</td>
