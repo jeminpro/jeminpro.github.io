@@ -1,0 +1,7 @@
+# Tools listed on /tools. Add an entry here to show a new tool card.
+# image: file name (without extension) of a black-on-transparent PNG or SVG in
+# src/assets/tools/. It is drawn in the theme's text colour, so it works in dark mode.
+tools:
+  - name: Dance Practice Player
+    path: /tools/dance-practice
+    image: dance-practice
