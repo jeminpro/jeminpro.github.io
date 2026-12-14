@@ -28,13 +28,13 @@ import { clamp, debounce, formatTime, waitForEvent } from "./util.js";
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const SAMPLE_JSON = "/tools/dance-practice/sample-dance.json";
 const UNSUPPORTED = "This video format isn't supported by your browser. Try an MP4 (H.264) file.";
-const DEFAULT_PREFS = { speed: 1, mirror: false, muted: false };
+const DEFAULT_PREFS = { speed: 1, mirror: true, muted: false };
 
 function sanitizePrefs(prefs) {
 	const pick = (value, allowed, fallback) => (allowed.includes(Number(value)) ? Number(value) : fallback);
 	return {
 		speed: pick(prefs.speed, SPEEDS, 1),
-		mirror: prefs.mirror === true,
+		mirror: prefs.mirror !== false, // on unless the user turned it off
 		muted: prefs.muted === true,
 	};
 }
@@ -338,7 +338,8 @@ export function initDancePractice(root) {
 		}
 		requestPersistence();
 		state.preloaded = { id: dance.id, duration };
-		go(dance.id, "setup"); // a new dance starts in Set up steps
+		// The sample comes with its steps, so it opens ready to practise; other new dances start in Set up steps.
+		go(dance.id, sample ? "practise" : "setup");
 	}
 
 	async function fetchWithProgress(url, onProgress) {
