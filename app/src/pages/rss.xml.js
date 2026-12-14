@@ -10,6 +10,7 @@ export async function GET(context) {
 	const posts = await getCollection('article');
 	const postItems = posts.map((post) => ({
 		...post.data,
+		categories: post.data.tags,
 		link: `/articles/${post.id}/`,
 		pubDate:post.data.publishedDate
 	}));

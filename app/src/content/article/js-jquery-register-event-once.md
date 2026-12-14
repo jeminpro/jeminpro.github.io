@@ -1,6 +1,6 @@
 ---
 title: Register jquery eventy once
-category: JavaScript
+tags: [Snippet, JavaScript]
 description: When code is run multiple times and only wants to register an event once using jQuery
 publishedDate: '2024-09-04'
 ---

@@ -2,7 +2,7 @@
 title: Quick Dexie.js Tutorial
 description: Dexie is a wrapper library for IndexedDB that makes client-side database operations much easier and more intuitive.
 publishedDate: '2025-08-06'
-category: Front End
+tags: [Front End]
 ---
 
 # Complete Dexie.js Tutorial: Basics to Advanced

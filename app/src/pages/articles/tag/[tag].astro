@@ -1,0 +1,35 @@
+---
+import { getPublishedArticles, getUsedTags, normalizeSpaceAndCase } from '../../../utils/helper';
+import Layout from '../../../layouts/BaseLayout.astro';
+import ArticleItem from '../../../components/Article/ArticleItem.astro';
+import { SITE_DESCRIPTION } from "../../../consts";
+import ArticleTagList from '../../../components/Article/ArticleTagList.astro';
+
+export async function getStaticPaths() {
+  const tags = await getUsedTags();
+
+  return tags.map(tag => ({
+    params: { tag: normalizeSpaceAndCase(tag) },
+    props: { tagName: tag },
+  }));
+}
+
+const { tagName } = Astro.props;
+const articles = (await getPublishedArticles())
+  .filter(article => article.data.tags.includes(tagName))
+  .sort((a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf());
+
+---
+
+<Layout title={`${tagName} articles`} description={SITE_DESCRIPTION}>
+
+	<ArticleTagList />
+
+	<section>
+		{
+			articles.map((article) => (
+				<ArticleItem article={{ ...article.data, slug: article.id }} />
+			))
+		}
+	</section>
+</Layout>

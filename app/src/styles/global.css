@@ -472,13 +472,6 @@ small {
 	border-top-color: #2a2421;
 }
 
-a.card {
-	text-decoration: none;
-	color: inherit;
-	position: relative;
-	padding-bottom: 2.4rem;
-}
-
 .card .title,
 .card .title a {
 	color: var(--text);
@@ -535,8 +528,10 @@ a.card {
 	color: var(--brand-contrast);
 }
 
-.card .category {
+.card .card-tag {
 	display: inline-block;
+	position: relative;
+	z-index: 1;
 	padding: 0.15rem 0.7rem;
 	color: var(--brand);
 	background: var(--brand-subtle);
@@ -544,26 +539,14 @@ a.card {
 	font-size: 0.78rem;
 	font-weight: 600;
 	letter-spacing: 0.02em;
-	user-select: none;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-article.card .category {
-	position: static;
-}
-
-a.card .category {
-	position: absolute;
-	bottom: 0.85rem;
-	right: 1.5rem;
-}
-
-a.card p {
-	margin-bottom: 0.35rem;
-}
-
-.category-heading {
-	margin-top: 2rem;
-	color: var(--text-muted);
+.card .card-tag:hover {
+	background: var(--brand);
+	color: var(--brand-contrast);
 }
 
 /*** content styling ****/
@@ -628,13 +611,25 @@ a.card p {
 	flex: 0 0 auto;
 }
 
-.content .info-item.info-category {
+.content .info-item.info-tags {
+	flex-wrap: wrap;
+}
+
+.content .info-tag {
 	padding: 0.12rem 0.7rem;
 	background: var(--brand-subtle);
 	color: var(--brand);
 	border-radius: var(--radius-full);
 	font-weight: 600;
 	font-size: 0.8rem;
+	text-decoration: none;
+	transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.content .info-tag:hover {
+	background: var(--brand);
+	color: var(--brand-contrast);
+	text-decoration: none;
 }
 
 .expressive-code {

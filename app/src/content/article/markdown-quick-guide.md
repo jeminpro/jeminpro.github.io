@@ -2,7 +2,7 @@
 title: Markdown quick guide
 description: This Astro website uses Markdown to format its content. This article covers basic and extended Markdown syntax, along with custom sections relevant to this site.
 publishedDate: '2025-02-07'
-category: Front End
+tags: [Front End]
 
 
 # References

@@ -2,7 +2,7 @@
 title: Workout routine with dumbbells
 description: Weekly workout routine with dumbells
 publishedDate: '2026-09-30'
-category: Workout
+tags: [Workout]
 ---
 
 <a class="exercise-yt" href="https://www.youtube.com/watch?v=cmple9fw65w&t=10">Warm Up 1</a>

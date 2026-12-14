@@ -1,0 +1,38 @@
+---
+import { getUsedTags, getTagUrl } from "../../utils/helper";
+import { Icon } from 'astro-icon/components'
+let { pathname } = Astro.url;
+
+pathname = pathname.replace(/\/$/, '');	// trim trailing slash
+const tags = await getUsedTags();
+
+const tagItems = tags.map((tag: string) => {
+	const urlPath = getTagUrl(tag);
+	return {
+		name: tag,
+		selected: urlPath === pathname,
+		url: urlPath,
+	};
+});
+
+tagItems.unshift({
+	name: "All",
+	selected: "/articles" === pathname,
+	url: "/articles",
+});
+---
+
+<div class="tags-wrapper">
+	<div class="tags-list">
+		{
+			tagItems.map((tagItem) => (<a class:list={["tag",{ selected: tagItem.selected }, ]} href={tagItem.url}>{tagItem.name}</a>))
+		}
+	</div>
+	<div class="arrow-left display-none" >
+		<Icon name="fa6-solid:chevron-left" />
+	</div>
+
+	<div class="arrow-right display-none">
+		<Icon name="fa6-solid:chevron-right" />
+	</div>
+</div>

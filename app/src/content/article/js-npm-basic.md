@@ -1,6 +1,6 @@
 ---
 title: NPM basic scripts
-category: JavaScript
+tags: [Snippet, JavaScript]
 description: Basic npm (Node Package Manager) commands for Windows users
 publishedDate: '2025-02-23'
 ---

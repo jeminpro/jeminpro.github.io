@@ -2,7 +2,7 @@
 title: Making the Most of Your Lifetime ISA (LISA)
 description: If you're in the UK and looking for a smart way to save for your first home or retirement, the Lifetime ISA could be a game-changer. We’ll break down how you can make the most of your LISA and grow your savings over time.
 publishedDate: '2025-02-26'
-category: Finance
+tags: [Finance]
 ---
 
 

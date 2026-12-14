@@ -1,6 +1,6 @@
 ---
 title: Linq
-category: C Sharp
+tags: [Snippet, C Sharp]
 description: Various linq queries
 publishedDate: '2024-09-04'
 ---

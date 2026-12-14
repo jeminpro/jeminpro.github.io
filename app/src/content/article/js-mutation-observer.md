@@ -1,6 +1,6 @@
 ---
 title: Mutation observer
-category: JavaScript
+tags: [Snippet, JavaScript]
 description: The MutationObserver interface provides the ability to watch for changes being made to the DOM tree. 
 publishedDate: '2024-09-04'
 ---

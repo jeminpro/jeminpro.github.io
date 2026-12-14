@@ -1,15 +1,16 @@
 ---
 import FormattedDate from './FormattedDate.astro';
 import { Icon } from 'astro-icon/components'
+import { getTagUrl } from '../../utils/helper';
 // Define props with the Article type
 interface Props {
 	title: string;
 	publishedDate: Date;
 	updatedDate?: Date;
-	category: string;
+	tags: string[];
 }
 
-const { title, publishedDate, updatedDate, category } = Astro.props;
+const { title, publishedDate, updatedDate, tags } = Astro.props;
 ---
 
 <div class="content-title">
@@ -19,9 +20,12 @@ const { title, publishedDate, updatedDate, category } = Astro.props;
 
 		{updatedDate && (<span class="info-item" title="Updated on"><Icon name="fa6-solid:calendar-plus" /><FormattedDate date={updatedDate} /></span>)}
 
-		<span class="info-item info-category" title="Category"><Icon name="fa6-solid:tag" />{category}</span>
+		<span class="info-item info-tags" title="Tags">
+			<Icon name="fa6-solid:tag" />
+			{tags.map((tag) => (<a class="info-tag" href={getTagUrl(tag)}>{tag}</a>))}
+		</span>
 	</div>
-	
+
 
 	<hr />
 </div>

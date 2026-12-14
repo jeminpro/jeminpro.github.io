@@ -2,7 +2,7 @@
 title: C# basics
 description: Learning a new programming language can feel overwhelming, but what if I told you that just 20% of C# concepts cover 80% of real-world applications? By focusing on the most frequently used and essential concepts, you can become highly proficient in C# without spending years mastering every little detail.
 publishedDate: '2019-05-13'
-category:  Back End
+tags: [Back End]
 
 ---
 

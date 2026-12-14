@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
 
 const article = Astro.props;
-const { title, description, category, publishedDate, updatedDate } = article.data;
+const { title, description, tags, publishedDate, updatedDate } = article.data;
 
 const { Content, headings } = await render(article);
 ---
@@ -25,7 +25,7 @@ const { Content, headings } = await render(article);
 	<div class="post-layout">
 		<article class="content">
 			<BreadCrumbs></BreadCrumbs>
-			<ContentTitle title={title} publishedDate={publishedDate} updatedDate={updatedDate} category={category} />
+			<ContentTitle title={title} publishedDate={publishedDate} updatedDate={updatedDate} tags={tags} />
 			<TableOfContents headings={headings} contentHtml={article.rendered?.html} />
 			<Content />
 		</article>

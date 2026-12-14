@@ -1,4 +1,4 @@
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import fs from "fs";
 import path from "path";
 import yaml from "yaml";
@@ -7,40 +7,34 @@ export async function getPublishedArticles() {
   return await getCollection("article", ({ data }) => !data.draft);
 }
 
-export async function getPublishedSnippets() {
-  return await getCollection("snippet", ({ data }) => !data.draft);
+/** Unique tags used by published articles, sorted alphabetically. */
+export async function getUsedTags() {
+  const articles = await getPublishedArticles();
+  return [...new Set(articles.flatMap((article) => article.data.tags))].sort();
+}
+
+export function getTagUrl(tag: string) {
+  return `/articles/tag/${normalizeSpaceAndCase(tag)}`;
 }
 
 export async function getSearchIndex() {
   const articles = await getPublishedArticles();
-  const snippets = await getPublishedSnippets();
 
-  const toEntry = async <C extends "article" | "snippet">(
-    entry: CollectionEntry<C>,
-    type: C,
-    urlPrefix: string,
-  ) => {
-    const { headings } = await render(entry);
-    return {
-      type,
-      title: entry.data.title,
-      url: `${urlPrefix}/${entry.id}`,
-      headings: headings.map(({ text, slug, depth }) => ({ text, slug, depth })),
-    };
-  };
-
-  const articleEntries = await Promise.all(
-    articles.map((entry) => toEntry(entry, "article", "/articles"))
+  return await Promise.all(
+    articles.map(async (entry) => {
+      const { headings } = await render(entry);
+      return {
+        type: entry.data.tags.includes("Snippet") ? "snippet" : "article",
+        title: entry.data.title,
+        url: `/articles/${entry.id}`,
+        headings: headings.map(({ text, slug, depth }) => ({ text, slug, depth })),
+      };
+    })
   );
-  const snippetEntries = await Promise.all(
-    snippets.map((entry) => toEntry(entry, "snippet", "/snippets"))
-  );
-
-  return [...articleEntries, ...snippetEntries];
 }
 
 export function normalizeSpaceAndCase(input: string) {
-  return input.replace(' ', '-').toLowerCase();
+  return input.trim().replace(/\s+/g, '-').toLowerCase();
 }
 
 export function getYamlToJsonData(fileLocation: string) {

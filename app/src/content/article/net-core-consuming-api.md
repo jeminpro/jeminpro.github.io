@@ -2,7 +2,7 @@
 title: .NET Core consuming API
 description: One of the common task in a web application is to call web API’s, it could be either external API’s or internal API’s i.e. Web tier calling the APP tier.
 publishedDate: 2020-07-22
-category: Back End
+tags: [Back End]
 ---
 
 One of the common task in a web application is to call web API’s, it could be either external API’s or internal API’s i.e. Web tier calling the APP tier.

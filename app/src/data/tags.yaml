@@ -1,19 +1,18 @@
 # Changes to this file requires app rebulid in order for it to take effect.
+# An article can have any number of these tags (at least one).
 
-articles:
+tags:
   - Architect
   - Back End
+  - C Sharp
+  - CSS
   - Dev Ops
   - DIY
   - Finance
   - Front End
   - General
-  - Productivity
-  - Workout
-
-
-snippets:
-  - C Sharp
-  - CSS
   - JavaScript
+  - Productivity
+  - Snippet
   - SQL
+  - Workout
