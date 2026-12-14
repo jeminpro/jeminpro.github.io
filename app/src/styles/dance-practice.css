@@ -1703,3 +1703,64 @@ body.dp-focus-lock {
 .dp-step-row {
 	padding: 0.55rem 0.4rem 0.2rem 0.2rem;
 }
+
+/* ---------- Edit preview: what Split / Trim / Join would do (hover or keyboard focus) ---------- */
+
+.dp-seek-preview {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.dp-preview-region {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background-color: var(--preview-color, transparent);
+	background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 4px, transparent 4px 9px);
+	animation: dp-preview-pulse 1.2s ease-in-out infinite alternate;
+}
+
+/* The new step a Split would make: stripes over the current colour. */
+.dp-preview-region.is-new {
+	background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0 4px, transparent 4px 9px);
+}
+
+.dp-preview-line {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 3px;
+	margin-left: -1.5px;
+	background: var(--text);
+	box-shadow: 0 0 0 1px var(--bg-elevated);
+}
+
+.dp-now-step.is-preview {
+	color: var(--brand);
+	font-weight: 600;
+}
+
+.dp-now-step.is-invalid {
+	color: var(--text-muted);
+	font-style: italic;
+}
+
+@keyframes dp-preview-pulse {
+	from {
+		opacity: 0.7;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dp-preview-region {
+		animation: none;
+	}
+}
+
+.dp-cut.is-going .dp-cut-line {
+	opacity: 0.25;
+}

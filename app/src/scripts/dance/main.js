@@ -3,7 +3,7 @@
 
 import { createPlayer, UnsupportedVideoError } from "./player.js";
 import { createLooper } from "./looper.js";
-import { createStepStore, evenSteps, exportSteps, parseStepsJson, toSaved } from "./steps.js";
+import { createStepStore, evenSteps, exportSteps, MIN_STEP, parseStepsJson, toSaved } from "./steps.js";
 import {
 	copyText,
 	deleteDance,
@@ -21,7 +21,7 @@ import {
 	savePrefs,
 	storageEstimate,
 } from "./db.js";
-import { createIconFactory, createToaster, renderCuts, renderDanceList, renderPills, renderSegments, renderStepList } from "./ui.js";
+import { createIconFactory, createToaster, renderCuts, renderDanceList, renderPills, renderSegments, renderStepList, stepColor } from "./ui.js";
 import { bindKeyboard } from "./keyboard.js";
 import { clamp, debounce, formatTime, waitForEvent } from "./util.js";
 
@@ -76,6 +76,8 @@ export function initDancePractice(root) {
 		seek: $("[data-seek]"),
 		seekProgress: $("[data-seek-progress]"),
 		seekSegments: $("[data-seek-segments]"),
+		seekPreview: $("[data-seek-preview]"),
+		editBar: $(".dp-edit-bar"),
 		cuts: $("[data-cuts]"),
 		currentTime: $("[data-current-time]"),
 		totalTime: $("[data-total-time]"),
@@ -121,6 +123,7 @@ export function initDancePractice(root) {
 		pendingDeletes: new Map(), // id -> record, until the undo toast expires
 		loadToken: 0,
 		scrubbing: false,
+		editPreview: false, // an edit button is showing its preview on the timeline
 		sampleLoading: false,
 		libraryCleanup: null,
 		dragging: null,
@@ -755,6 +758,96 @@ export function initDancePractice(root) {
 		renderSetup();
 	}
 
+	// ---------- Hover preview of the edit buttons (mouse and keyboard focus) ----------
+
+	/** What an edit button would do right now: a caption, and the parts of the timeline that would change. */
+	function describeEdit(action) {
+		const list = steps();
+		const t = video.currentTime;
+		const i = currentIndex();
+		const step = list[i];
+		if (!step) return null;
+		const secs = (x) => `${Math.abs(x).toFixed(1)}s`;
+		if (action === "split") {
+			if (t - step.start < MIN_STEP || step.end - t < MIN_STEP) return { text: "Too close to the edge of a step to split", invalid: true };
+			return {
+				text: `Split ${label(i)} at ${formatTime(t)} into ${secs(t - step.start)} + ${secs(step.end - t)}`,
+				regions: [{ from: t, to: step.end }],
+				line: t,
+			};
+		}
+		if (action === "trim-start") {
+			if (i === 0) return null;
+			if (t > store.endLimits(i - 1).max) return { text: `Too close to the end of ${label(i)}`, invalid: true };
+			if (t - step.start < 0.01) return { text: `${label(i)} already starts here`, invalid: true };
+			return {
+				text: `${label(i)} starts at ${formatTime(t)} · ${label(i - 1)} +${secs(t - step.start)}`,
+				regions: [{ from: step.start, to: t, color: stepColor(i - 1, list[i - 1]) }],
+				line: t,
+				fade: i - 1,
+			};
+		}
+		if (action === "trim-end") {
+			if (i === list.length - 1) return null;
+			if (t < store.endLimits(i).min) return { text: `Too close to the start of ${label(i)}`, invalid: true };
+			return {
+				text: `${label(i)} ends at ${formatTime(t)} · ${label(i + 1)} +${secs(step.end - t)}`,
+				regions: [{ from: t, to: step.end, color: stepColor(i + 1, list[i + 1]) }],
+				line: t,
+				fade: i,
+			};
+		}
+		if (action === "join") {
+			if (list.length < 2) return null;
+			const kept = i > 0 ? i - 1 : 1;
+			const total = Math.max(step.end, list[kept].end) - Math.min(step.start, list[kept].start);
+			return {
+				text: `${label(i)} joins ${label(kept)} · one ${secs(total)} step`,
+				regions: [{ from: step.start, to: step.end, color: stepColor(kept, list[kept]) }],
+				fade: i > 0 ? i - 1 : 0,
+			};
+		}
+		return null;
+	}
+
+	function showEditPreview(action) {
+		const d = store.duration;
+		if (!(d > 0) || state.mode !== "setup" || !hasVideo()) return;
+		const info = describeEdit(action);
+		if (!info) return hideEditPreview();
+		const pct = (x) => `${(clamp(x, 0, d) / d) * 100}%`;
+		const nodes = (info.regions || []).map((r) => {
+			const node = document.createElement("div");
+			node.className = `dp-preview-region${r.color ? "" : " is-new"}`;
+			node.style.left = pct(r.from);
+			node.style.width = `${((clamp(r.to, 0, d) - clamp(r.from, 0, d)) / d) * 100}%`;
+			if (r.color) node.style.setProperty("--preview-color", r.color);
+			return node;
+		});
+		if (info.line !== undefined) {
+			const line = document.createElement("div");
+			line.className = "dp-preview-line";
+			line.style.left = pct(info.line);
+			nodes.push(line);
+		}
+		dom.seekPreview.replaceChildren(...nodes);
+		// Fade the marker that would move or go away.
+		dom.cuts.querySelectorAll(".dp-cut").forEach((cut) => cut.classList.toggle("is-going", Number(cut.dataset.cut) === info.fade));
+		state.editPreview = true;
+		dom.nowStep.textContent = info.text;
+		dom.nowStep.classList.add("is-preview");
+		dom.nowStep.classList.toggle("is-invalid", !!info.invalid);
+	}
+
+	function hideEditPreview() {
+		if (!state.editPreview) return;
+		state.editPreview = false;
+		dom.seekPreview.replaceChildren();
+		dom.cuts.querySelectorAll(".is-going").forEach((cut) => cut.classList.remove("is-going"));
+		dom.nowStep.classList.remove("is-preview", "is-invalid");
+		updateTime();
+	}
+
 	/** Join step i (the current step by default) to the one before it; Step 1 joins the one after. */
 	function joinStep(i = currentIndex()) {
 		if (!editReady()) return;
@@ -889,7 +982,7 @@ export function initDancePractice(root) {
 		dom.seekProgress.style.setProperty("--progress", d > 0 ? String(clamp(t / d, 0, 1)) : "0");
 		if (!steps().length) return;
 		const under = store.indexAt(t);
-		dom.nowStep.textContent = label(under);
+		if (!state.editPreview) dom.nowStep.textContent = label(under);
 		if (state.mode === "setup" && state.view === "dance" && under !== renderedCurrent && !state.dragging) {
 			// Don't pull a notes box away while it's being typed in.
 			const typing = dom.stepList.contains(document.activeElement) && document.activeElement.matches("textarea, input");
@@ -1062,6 +1155,27 @@ export function initDancePractice(root) {
 			goToStep(i + 1);
 		}
 	});
+
+	// ---------- Events: edit toolbar preview ----------
+
+	dom.editBar.addEventListener("pointerover", (event) => {
+		if (event.pointerType !== "mouse") return; // phones have no hover
+		const button = event.target.closest(".dp-tool[data-action]");
+		if (button && !button.disabled) showEditPreview(button.dataset.action);
+	});
+	dom.editBar.addEventListener("pointerout", (event) => {
+		const button = event.target.closest(".dp-tool");
+		if (button && !button.contains(event.relatedTarget)) hideEditPreview();
+	});
+	dom.editBar.addEventListener("focusin", (event) => {
+		const button = event.target.closest(".dp-tool[data-action]");
+		if (button?.matches(":focus-visible")) showEditPreview(button.dataset.action);
+	});
+	dom.editBar.addEventListener("focusout", hideEditPreview);
+	// Clear the preview before the edit runs, so it never shows a stale picture.
+	dom.editBar.addEventListener("click", hideEditPreview, true);
+	video.addEventListener("play", hideEditPreview);
+	video.addEventListener("seeking", hideEditPreview);
 
 	// ---------- Events: step list (set up) ----------
 
