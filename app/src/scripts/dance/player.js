@@ -1,5 +1,5 @@
 // Player controller: wraps the <video> element for loading local files,
-// playback, seeking, speed, mirror, mute and full screen.
+// playback, seeking, speed, mirror and mute. Practice mode (full screen) is in practice.js.
 
 import { clamp, waitForEvent } from "./util.js";
 
@@ -7,7 +7,7 @@ export const FRAME = 1 / 30;
 
 export class UnsupportedVideoError extends Error {}
 
-export function createPlayer(video, wrap) {
+export function createPlayer(video) {
 	let objectUrl = null;
 
 	const duration = () => (Number.isFinite(video.duration) ? video.duration : 0);
@@ -112,60 +112,6 @@ export function createPlayer(video, wrap) {
 		return video.playbackRate;
 	}
 
-	// ---------- Full screen / focus mode ----------
-
-	let focusMode = false;
-
-	const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-	const isFullscreen = () => Boolean(fullscreenElement()) || focusMode;
-
-	function setFocusMode(on) {
-		focusMode = on;
-		wrap.classList.toggle("is-focus", on);
-		document.body.classList.toggle("dp-focus-lock", on);
-	}
-
-	/**
-	 * Full screen on the video area (keeps mirror and our overlay). Where element
-	 * full screen isn't available (iPhone), use the native video full screen, or
-	 * an in-page focus mode when mirror is on, because native iOS full screen
-	 * would drop the mirror.
-	 */
-	async function toggleFullscreen({ mirrored }) {
-		if (fullscreenElement()) {
-			const exit = document.exitFullscreen || document.webkitExitFullscreen;
-			try {
-				await exit.call(document);
-			} catch {
-				/* ignore */
-			}
-			return;
-		}
-		if (focusMode) {
-			setFocusMode(false);
-			return;
-		}
-		const request = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
-		const enabled = document.fullscreenEnabled ?? document.webkitFullscreenEnabled;
-		if (request && enabled !== false) {
-			try {
-				await request.call(wrap);
-				return;
-			} catch {
-				/* fall through */
-			}
-		}
-		if (!mirrored && typeof video.webkitEnterFullscreen === "function") {
-			try {
-				video.webkitEnterFullscreen();
-				return;
-			} catch {
-				/* fall through */
-			}
-		}
-		setFocusMode(true);
-	}
-
 	return {
 		video,
 		load,
@@ -192,8 +138,5 @@ export function createPlayer(video, wrap) {
 		get paused() {
 			return video.paused;
 		},
-		toggleFullscreen,
-		isFullscreen,
-		exitFocusMode: () => focusMode && setFocusMode(false),
 	};
 }

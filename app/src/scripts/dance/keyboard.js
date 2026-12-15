@@ -29,6 +29,9 @@ export function bindKeyboard(actions, isEnabled) {
 		" ": () => actions.togglePlay(),
 		arrowleft: (e) => actions.nudge(e.shiftKey ? -5 : -1),
 		arrowright: (e) => actions.nudge(e.shiftKey ? 5 : 1),
+		// Up and down change step in practice; elsewhere they scroll the page as usual.
+		arrowup: () => actions.arrowStep(-1),
+		arrowdown: () => actions.arrowStep(1),
 		",": () => actions.frame(-1),
 		"<": () => actions.frame(-1),
 		".": () => actions.frame(1),
@@ -42,7 +45,6 @@ export function bindKeyboard(actions, isEnabled) {
 		u: () => actions.toggleMute(),
 		n: () => actions.nextStep(),
 		p: () => actions.prevStep(),
-		f: () => actions.toggleFullscreen(),
 		"1": () => actions.speedPreset(0),
 		"2": () => actions.speedPreset(1),
 		"3": () => actions.speedPreset(2),
@@ -86,9 +88,12 @@ export function bindKeyboard(actions, isEnabled) {
 
 		const handler = keyMap[key];
 		if (!handler) return;
-		event.preventDefault();
-		if (event.repeat && key === " ") return;
-		handler(event);
+		if (event.repeat && key === " ") {
+			event.preventDefault();
+			return;
+		}
+		// A handler returns false when the key isn't used here, so the browser keeps it.
+		if (handler(event) !== false) event.preventDefault();
 	});
 
 	// A focused <button> also activates on Space keyup; stop that so Space

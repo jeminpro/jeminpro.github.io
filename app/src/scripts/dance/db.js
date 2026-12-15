@@ -1,14 +1,15 @@
 // Storage for the dance library.
-//   IndexedDB "dances" : one record per dance (name, steps, progress, thumbnail)
-//   IndexedDB "media"  : the video file for each dance, kept apart so listing is cheap
+//   IndexedDB "dances" : one record per dance (name, steps, progress, thumbnail).
+//                        IndexedDB numbers dances 1, 2, 3…; a number is never reused.
+//   IndexedDB "media"  : the video file for each dance, under the dance's number
 //   localStorage       : player preferences
 // Every call is wrapped so the tool still works when storage is blocked.
 
 const DB_NAME = "jeminpro-dance-practice";
-const DB_VERSION = 3;
+// Beta: a new version starts from an empty database (no migrations).
+const DB_VERSION = 4;
 const DANCES = "dances";
 const MEDIA = "media";
-const LEGACY = "videos"; // chunks from an unreleased first version; deleted on upgrade
 const PREFS_KEY = "dancePractice.prefs";
 
 let dbPromise = null;
@@ -21,9 +22,9 @@ function openDb() {
 			const request = indexedDB.open(DB_NAME, DB_VERSION);
 			request.onupgradeneeded = () => {
 				const db = request.result;
-				if (db.objectStoreNames.contains(LEGACY)) db.deleteObjectStore(LEGACY);
-				if (!db.objectStoreNames.contains(DANCES)) db.createObjectStore(DANCES, { keyPath: "id" });
-				if (!db.objectStoreNames.contains(MEDIA)) db.createObjectStore(MEDIA, { keyPath: "id" });
+				for (const name of [...db.objectStoreNames]) db.deleteObjectStore(name);
+				db.createObjectStore(DANCES, { keyPath: "id", autoIncrement: true });
+				db.createObjectStore(MEDIA, { keyPath: "id" });
 			};
 			request.onsuccess = () => {
 				const db = request.result;
@@ -62,9 +63,6 @@ export async function isStorageAvailable() {
 	}
 }
 
-export const newId = () =>
-	typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-
 // ---------- Dances ----------
 
 export async function listDances() {
@@ -79,6 +77,17 @@ export async function listDances() {
 export async function getDance(id) {
 	try {
 		return (await run(DANCES, "readonly", (store) => store.get(id))) ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/** Save a new dance (no id yet). Resolves with its number, or null if it couldn't be saved. */
+export async function addDance(dance) {
+	try {
+		const { id: _unused, ...record } = dance;
+		const id = await run(DANCES, "readwrite", (store) => store.add({ ...record, updatedAt: Date.now() }));
+		return typeof id === "number" ? id : null;
 	} catch {
 		return null;
 	}

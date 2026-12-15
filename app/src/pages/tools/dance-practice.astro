@@ -3,17 +3,13 @@ import Layout from "../../layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import "../../styles/dance-practice.css";
 
-const speeds = [0.25, 0.5, 0.75, 1];
+// Speed menus list normal speed first, then slower.
+const speedMenu = [1, 0.75, 0.5, 0.25];
 
 // Icons used by parts of the page built in the browser, cloned from <template>s.
 const jsIcons = {
-	play: "play",
-	check: "check",
 	trash: "trash-can",
 	skip: "eye-slash",
-	unskip: "eye",
-	note: "note-sticky",
-	edit: "pen",
 	warn: "triangle-exclamation",
 	video: "film",
 };
@@ -68,10 +64,12 @@ const jsIcons = {
 			<p class="dp-hint dp-hint-warn" data-storage-note hidden>This browser isn't letting the page save (for example in private browsing). Your dance works until you close the page, but won't be here next time.</p>
 		</section>
 
-		<!-- ============ One dance ============ -->
+		<!-- ============ One dance: the setup page ============ -->
 		<section class="dp-dance" data-dance-view aria-labelledby="dp-dance-name" hidden>
 			<div class="dp-topbar">
-				<button type="button" class="dp-btn dp-btn-ghost dp-back" data-action="library"><Icon name="fa6-solid:arrow-left" aria-hidden="true" /> Your dances</button>
+				<button type="button" class="dp-btn dp-btn-ghost dp-back" data-action="library" aria-label="Your dances" title="Your dances">
+					<Icon name="fa6-solid:arrow-left" aria-hidden="true" /><span class="dp-back-text">Your dances</span>
+				</button>
 				<h1 class="dp-dance-name" id="dp-dance-name">
 					<button type="button" class="dp-name-btn" data-action="rename" aria-describedby="dp-rename-tip">
 						<span data-dance-name></span><span class="dp-name-tail"><span data-dance-name-last></span><Icon name="fa6-solid:pen" class="dp-name-pen" aria-hidden="true" /></span>
@@ -79,9 +77,20 @@ const jsIcons = {
 					<span id="dp-rename-tip" class="sr-only">Rename</span>
 					<input type="text" class="dp-name-input" maxlength="80" autocomplete="off" aria-label="Dance name" data-rename hidden />
 				</h1>
-				<div class="dp-modes" role="group" aria-label="Mode">
-					<button type="button" class="dp-mode-btn" data-action="mode" data-mode="setup" aria-pressed="false"><Icon name="fa6-solid:scissors" aria-hidden="true" /> Set up steps</button>
-					<button type="button" class="dp-mode-btn" data-action="mode" data-mode="practise" aria-pressed="false"><Icon name="fa6-solid:person-walking" aria-hidden="true" /> Practise</button>
+				<div class="dp-head-actions">
+					<button type="button" class="dp-btn dp-btn-primary dp-practise-btn" data-action="practise">
+						<Icon name="fa6-solid:play" aria-hidden="true" /> Practise
+					</button>
+					<div class="dp-menu-anchor">
+						<button type="button" class="dp-btn dp-btn-square" data-action="menu" aria-expanded="false" aria-controls="dp-dance-menu" aria-label="More options" title="More options">
+							<Icon name="fa6-solid:ellipsis-vertical" aria-hidden="true" />
+						</button>
+						<div class="dp-pop dp-menu" id="dp-dance-menu" data-menu hidden>
+							<button type="button" class="dp-pop-item" data-action="export"><Icon name="fa6-solid:download" aria-hidden="true" /> Export steps</button>
+							<button type="button" class="dp-pop-item" data-action="import"><Icon name="fa6-solid:upload" aria-hidden="true" /> Import steps</button>
+							<button type="button" class="dp-pop-item is-danger" data-action="delete-dance"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> Delete dance</button>
+						</div>
+					</div>
 				</div>
 			</div>
 
@@ -91,157 +100,187 @@ const jsIcons = {
 			</div>
 
 			<div class="dp-app" data-app>
-				<!-- Video -->
+				<!-- Video. In practice this whole area covers the screen, with the controls on top. -->
 				<div class="dp-stage-col">
-					<div class="dp-video-wrap" data-video-wrap>
+					<div class="dp-video-wrap" data-video-wrap tabindex="-1">
 						<video class="dp-video" data-video playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video>
-						<div class="dp-stage-bar" data-stage-bar>
-							<button type="button" class="dp-icon-btn" data-action="prev-step" aria-label="Previous step"><Icon name="fa6-solid:backward-step" aria-hidden="true" /></button>
-							<button type="button" class="dp-icon-btn dp-play-toggle" data-action="main-play" aria-label="Play">
+
+						<p class="dp-pui-note" data-p-note aria-live="polite" hidden></p>
+
+						<div class="dp-pui" data-pui>
+							<div class="dp-pui-top">
+								<button type="button" class="dp-pbtn" data-action="exit-practice" aria-label="Exit practice (Esc)" title="Exit practice (Esc)">
+									<Icon name="fa6-solid:xmark" aria-hidden="true" />
+								</button>
+								<p class="dp-pui-title"><span data-p-title>Step 1</span><span class="dp-pui-loop" data-p-loop></span></p>
+							</div>
+
+							<button type="button" class="dp-pui-play dp-play-toggle" data-action="main-play" aria-label="Play (Space)">
 								<Icon name="fa6-solid:play" class="dp-icon-play" aria-hidden="true" />
 								<Icon name="fa6-solid:pause" class="dp-icon-pause" aria-hidden="true" />
 							</button>
-							<button type="button" class="dp-icon-btn" data-action="next-step" aria-label="Next step"><Icon name="fa6-solid:forward-step" aria-hidden="true" /></button>
-							<span class="dp-stage-status" data-stage-status></span>
-							<button type="button" class="dp-icon-btn" data-action="fullscreen" aria-label="Exit full screen"><Icon name="fa6-solid:compress" aria-hidden="true" /></button>
+
+							<div class="dp-pui-bottom">
+								<div class="dp-pseek">
+									<div class="dp-pseek-track" aria-hidden="true">
+										<div class="dp-seek-segments" data-p-segments></div>
+										<div class="dp-pseek-progress" data-p-progress></div>
+									</div>
+									<input type="range" class="dp-pseek-input" min="0" max="0" step="any" value="0" data-p-seek aria-label="Seek" />
+								</div>
+							</div>
+
+							<div class="dp-pui-group" role="toolbar" aria-label="Practice controls">
+								<div class="dp-pui-steps">
+									<button type="button" class="dp-pbtn" data-action="prev-step" aria-label="Previous step (↑)" title="Previous step (↑)">
+										<Icon name="fa6-solid:chevron-up" aria-hidden="true" />
+									</button>
+									<button type="button" class="dp-pbtn dp-pbtn-num" data-action="step-picker" aria-controls="dp-step-pop" aria-expanded="false" aria-label="Choose a step" title="Choose a step">
+										<span data-p-num>1</span>
+									</button>
+									<button type="button" class="dp-pbtn" data-action="next-step" aria-label="Next step (↓)" title="Next step (↓)">
+										<Icon name="fa6-solid:chevron-down" aria-hidden="true" />
+									</button>
+								</div>
+								<div class="dp-pui-opts">
+									<button type="button" class="dp-pbtn" data-action="play-all" aria-pressed="false" aria-label="Play all steps (A)" title="Play all steps (A)">
+										<Icon name="fa6-solid:list-ol" aria-hidden="true" />
+									</button>
+									<button type="button" class="dp-pbtn dp-pbtn-text" data-action="speed-menu" aria-controls="dp-p-speed" aria-expanded="false" aria-label="Speed" title="Speed (1–4)">
+										<span data-speed-now>1×</span>
+									</button>
+									<button type="button" class="dp-pbtn" data-action="mirror" aria-pressed="false" aria-label="Mirror (M)" title="Mirror (M)">
+										<Icon name="fa6-solid:left-right" aria-hidden="true" />
+									</button>
+									<button type="button" class="dp-pbtn dp-mute" data-action="mute" aria-pressed="false" aria-label="Turn sound off (U)">
+										<Icon name="fa6-solid:volume-high" class="dp-icon-unmuted" aria-hidden="true" />
+										<Icon name="fa6-solid:volume-xmark" class="dp-icon-muted" aria-hidden="true" />
+									</button>
+									<button type="button" class="dp-pbtn" data-action="note" aria-pressed="false" aria-label="Show notes" title="Show notes" hidden>
+										<Icon name="fa6-solid:note-sticky" aria-hidden="true" />
+									</button>
+								</div>
+							</div>
+							<div class="dp-pop dp-pop-speed" id="dp-p-speed" data-p-speed role="group" aria-label="Speed" hidden>
+								{
+									speedMenu.map((speed) => (
+										<button type="button" class="dp-pop-item" data-action="speed" data-speed={speed} aria-pressed="false">
+											<Icon name="fa6-solid:check" class="dp-pop-check" aria-hidden="true" />
+											{speed === 1 ? "1× normal" : `${speed}×`}
+										</button>
+									))
+								}
+							</div>
+							<div class="dp-pop dp-pop-steps" id="dp-step-pop" data-step-pop role="group" aria-label="Choose a step" hidden>
+								<div class="dp-chips dp-chips-pop" data-p-chips></div>
+							</div>
 						</div>
+
+						<div class="dp-pui-osd" data-p-osd aria-live="polite"></div>
 					</div>
 					<p class="dp-alert" data-play-error role="alert" hidden></p>
 				</div>
 
-				<!-- Controls -->
-				<div class="dp-panel">
-					<section class="dp-card dp-controls" aria-label="Video and steps">
-						<!-- Set up only: edit the steps at the playhead -->
-						<div class="dp-edit-bar" role="toolbar" aria-label="Edit steps">
-							<button type="button" class="dp-btn dp-tool" data-action="split" title="Split the step at the playhead (S)">
-								<Icon name="fa6-solid:scissors" aria-hidden="true" /><span>Split</span>
-							</button>
-							<button type="button" class="dp-btn dp-tool" data-action="trim-start" title="Start the current step at the playhead (T)">
-								<Icon name="fa6-solid:crop-simple" aria-hidden="true" /><span>Trim start</span>
-							</button>
-							<button type="button" class="dp-btn dp-tool" data-action="trim-end" title="End the current step at the playhead (E)">
-								<Icon name="fa6-solid:crop-simple" class="dp-flip" aria-hidden="true" /><span>Trim end</span>
-							</button>
-							<button type="button" class="dp-btn dp-tool" data-action="join" title="Join the current step to the one before (J)">
-								<Icon name="fa6-solid:link" aria-hidden="true" /><span>Join</span>
-							</button>
-							<button type="button" class="dp-btn dp-tool dp-tool-icon" data-action="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
-								<Icon name="fa6-solid:rotate-left" aria-hidden="true" />
-							</button>
-							<button type="button" class="dp-btn dp-tool dp-tool-icon" data-action="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>
-								<Icon name="fa6-solid:rotate-right" aria-hidden="true" />
-							</button>
-						</div>
+				<!-- Setup controls -->
+				<section class="dp-card dp-panel" aria-label="Set up steps">
+					<div class="dp-edit-bar" role="toolbar" aria-label="Edit steps">
+						<button type="button" class="dp-btn dp-tool" data-action="split" title="Split the step at the playhead (S)">
+							<Icon name="fa6-solid:scissors" aria-hidden="true" /><span>Split</span>
+						</button>
+						<button type="button" class="dp-btn dp-tool" data-action="trim-start" title="Start the current step at the playhead (T)">
+							<Icon name="fa6-solid:crop-simple" aria-hidden="true" /><span>Trim start</span>
+						</button>
+						<button type="button" class="dp-btn dp-tool" data-action="trim-end" title="End the current step at the playhead (E)">
+							<Icon name="fa6-solid:crop-simple" class="dp-flip" aria-hidden="true" /><span>Trim end</span>
+						</button>
+						<button type="button" class="dp-btn dp-tool" data-action="join" title="Join the current step to the one before (J)">
+							<Icon name="fa6-solid:link" aria-hidden="true" /><span>Join</span>
+						</button>
+						<button type="button" class="dp-btn dp-tool dp-tool-icon" data-action="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+							<Icon name="fa6-solid:rotate-left" aria-hidden="true" />
+						</button>
+						<button type="button" class="dp-btn dp-tool dp-tool-icon" data-action="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>
+							<Icon name="fa6-solid:rotate-right" aria-hidden="true" />
+						</button>
+					</div>
 
-						<div class="dp-seek">
-							<div class="dp-seek-track" aria-hidden="true">
-								<div class="dp-seek-segments" data-seek-segments></div>
-								<div class="dp-seek-progress" data-seek-progress></div>
-								<div class="dp-seek-preview" data-seek-preview></div>
-							</div>
-							<input type="range" class="dp-seek-input" min="0" max="0" step="any" value="0" data-seek aria-label="Seek" />
+					<div class="dp-seek">
+						<div class="dp-seek-track" aria-hidden="true">
+							<div class="dp-seek-segments" data-seek-segments></div>
+							<div class="dp-seek-progress" data-seek-progress></div>
+							<div class="dp-seek-preview" data-seek-preview></div>
 						</div>
-						<div class="dp-cuts" data-cuts aria-label="Step cuts"></div>
-						<div class="dp-times">
-							<span data-current-time>0:00.0</span>
-							<span class="dp-now-step" data-now-step></span>
-							<span data-total-time>0:00.0</span>
-						</div>
+						<input type="range" class="dp-seek-input" min="0" max="0" step="any" value="0" data-seek aria-label="Seek" />
+					</div>
+					<div class="dp-cuts" data-cuts aria-label="Step cuts"></div>
+					<div class="dp-times">
+						<span data-current-time>0:00.0</span>
+						<span class="dp-now-step" data-now-step></span>
+						<span data-total-time>0:00.0</span>
+					</div>
 
-						<div class="dp-transport" data-transport>
-							<button type="button" class="dp-btn dp-btn-nudge" data-action="nudge" data-amount="-0.5" aria-label="Back 0.5 seconds">−0.5s</button>
-							<button type="button" class="dp-btn dp-btn-nudge" data-action="nudge" data-amount="-0.3" aria-label="Back 0.3 seconds">−0.3s</button>
-							<button type="button" class="dp-btn dp-btn-nudge" data-action="nudge" data-amount="-0.1" aria-label="Back 0.1 seconds">−0.1s</button>
-							<button type="button" class="dp-play dp-play-toggle" data-action="main-play" aria-label="Play">
+					<div class="dp-transport">
+						<div class="dp-jog" role="group" aria-label="Play and move the playhead">
+							<button type="button" class="dp-jog-btn" data-action="nudge" data-amount="-0.3" aria-label="Back 0.3 seconds" title="Back 0.3 seconds">−0.3<span class="dp-unit">s</span></button>
+							<button type="button" class="dp-jog-btn" data-action="nudge" data-amount="-0.1" aria-label="Back 0.1 seconds" title="Back 0.1 seconds (, for one frame)">−0.1<span class="dp-unit">s</span></button>
+							<button type="button" class="dp-play dp-play-toggle" data-action="main-play" aria-label="Play (Space)">
 								<Icon name="fa6-solid:play" class="dp-icon-play" aria-hidden="true" />
 								<Icon name="fa6-solid:pause" class="dp-icon-pause" aria-hidden="true" />
 							</button>
-							<button type="button" class="dp-btn dp-btn-nudge" data-action="nudge" data-amount="0.1" aria-label="Forward 0.1 seconds">+0.1s</button>
-							<button type="button" class="dp-btn dp-btn-nudge" data-action="nudge" data-amount="0.3" aria-label="Forward 0.3 seconds">+0.3s</button>
-							<button type="button" class="dp-btn dp-btn-nudge" data-action="nudge" data-amount="0.5" aria-label="Forward 0.5 seconds">+0.5s</button>
+							<button type="button" class="dp-jog-btn" data-action="nudge" data-amount="0.1" aria-label="Forward 0.1 seconds" title="Forward 0.1 seconds (. for one frame)">+0.1<span class="dp-unit">s</span></button>
+							<button type="button" class="dp-jog-btn" data-action="nudge" data-amount="0.3" aria-label="Forward 0.3 seconds" title="Forward 0.3 seconds">+0.3<span class="dp-unit">s</span></button>
 						</div>
-
-						<div class="dp-speed" role="group" aria-labelledby="dp-speed-label">
-							<div class="dp-speed-head">
-								<span id="dp-speed-label" class="dp-label">Speed</span>
-								<span class="dp-speed-now" data-speed-now aria-live="polite">1×</span>
-							</div>
-							<div class="dp-segmented">
-								{speeds.map((speed) => <button type="button" class="dp-seg-btn" data-action="speed" data-speed={speed} aria-pressed="false">{speed}×</button>)}
-							</div>
-							<p class="dp-hint dp-hint-warn" data-speed-hint hidden></p>
-						</div>
-
-						<div class="dp-toggles">
-							<button type="button" class="dp-btn dp-toggle" data-action="mirror" aria-pressed="false">
-								<Icon name="fa6-solid:left-right" aria-hidden="true" /><span>Mirror</span>
-							</button>
-							<button type="button" class="dp-btn dp-toggle" data-action="mute" aria-pressed="false">
+						<div class="dp-transport-side">
+							<button type="button" class="dp-round-btn dp-mute" data-action="mute" aria-pressed="false" aria-label="Turn sound off (U)">
 								<Icon name="fa6-solid:volume-high" class="dp-icon-unmuted" aria-hidden="true" />
 								<Icon name="fa6-solid:volume-xmark" class="dp-icon-muted" aria-hidden="true" />
-								<span data-mute-label>Sound on</span>
 							</button>
-							<button type="button" class="dp-btn dp-toggle" data-action="fullscreen">
-								<Icon name="fa6-solid:expand" aria-hidden="true" /><span data-fullscreen-label>Full screen</span>
-							</button>
-						</div>
-						<p class="dp-hint" data-mirror-hint hidden>Mirror on: face the screen and copy with the same side you see.</p>
-
-						<!-- Set up steps: part of the same card, shown only in Set up mode -->
-						<div class="dp-setup" data-setup>
-							<ol class="dp-step-list" data-step-list aria-label="Steps"></ol>
-
-							<button type="button" class="dp-btn dp-btn-primary dp-btn-block" data-action="mode" data-mode="practise">
-								Practise these steps <Icon name="fa6-solid:arrow-right" aria-hidden="true" />
-							</button>
-						</div>
-					</section>
-
-					<!-- Practise -->
-					<section class="dp-card dp-practise" data-practise aria-labelledby="dp-range-title">
-						<div class="dp-practise-head">
-							<h2 id="dp-range-title" data-range-title>Step 1</h2>
-							<button type="button" class="dp-btn dp-btn-small dp-play-all" data-action="play-all" aria-pressed="false">
-								<Icon name="fa6-solid:list-ol" aria-hidden="true" /> Play all steps
-							</button>
-						</div>
-						<div class="dp-pills" data-pills role="group" aria-label="Choose a step"></div>
-
-						<div class="dp-big-controls">
-							<button type="button" class="dp-btn dp-big-side" data-action="prev-step"><Icon name="fa6-solid:backward-step" aria-hidden="true" /><span>Back</span></button>
-							<button type="button" class="dp-play dp-play-toggle dp-big-play" data-action="main-play" aria-label="Loop this step">
-								<Icon name="fa6-solid:play" class="dp-icon-play" aria-hidden="true" />
-								<Icon name="fa6-solid:pause" class="dp-icon-pause" aria-hidden="true" />
-							</button>
-							<button type="button" class="dp-btn dp-big-side" data-action="next-step"><span>Next</span><Icon name="fa6-solid:forward-step" aria-hidden="true" /></button>
-						</div>
-						<p class="dp-loop-status" data-loop-status aria-live="polite"></p>
-
-					</section>
-
-					<details class="dp-card dp-more">
-						<summary>Export &amp; import</summary>
-						<div class="dp-more-body">
-							<p class="dp-hint">Back up your steps, or share them with someone who has the same video.</p>
-							<div class="dp-data-actions">
-								<button type="button" class="dp-btn" data-action="export"><Icon name="fa6-solid:download" aria-hidden="true" /> Export steps</button>
-								<button type="button" class="dp-btn" data-action="import"><Icon name="fa6-solid:upload" aria-hidden="true" /> Import steps</button>
-								<button type="button" class="dp-btn" data-action="copy-json"><Icon name="fa6-solid:copy" aria-hidden="true" /> Copy JSON</button>
-							</div>
-							<label class="dp-field">
-								<span class="dp-label">Steps JSON (paste here to import)</span>
-								<textarea rows="4" data-json-text spellcheck="false"></textarea>
-							</label>
-							<div class="dp-data-actions">
-								<button type="button" class="dp-btn" data-action="import-text">Import pasted JSON</button>
-								<button type="button" class="dp-btn dp-btn-danger" data-action="delete-dance"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> Delete this dance</button>
+							<div class="dp-menu-anchor">
+								<button type="button" class="dp-speed-btn" data-action="speed-menu" aria-controls="dp-s-speed" aria-expanded="false" aria-label="Speed" title="Speed (1–4)">
+									<Icon name="fa6-solid:gauge-high" aria-hidden="true" /><span data-speed-now>1×</span>
+								</button>
+								<div class="dp-pop dp-pop-up" id="dp-s-speed" data-setup-speed role="group" aria-label="Speed" hidden>
+									{
+										speedMenu.map((speed) => (
+											<button type="button" class="dp-pop-item" data-action="speed" data-speed={speed} aria-pressed="false">
+												<Icon name="fa6-solid:check" class="dp-pop-check" aria-hidden="true" />
+												{speed === 1 ? "1× normal" : `${speed}×`}
+											</button>
+										))
+									}
+								</div>
 							</div>
 						</div>
-					</details>
-				</div>
+					</div>
+
+					<div class="dp-chips" data-chips role="group" aria-label="Steps. Tap one to play it."></div>
+
+					<div class="dp-strip" data-strip role="group" aria-label="Selected step">
+						<div class="dp-strip-actions">
+							<button type="button" class="dp-btn dp-btn-small" data-action="step-note" aria-expanded="false" aria-controls="dp-note" title="Add a note to this step">
+								<Icon name="fa6-solid:note-sticky" aria-hidden="true" /> Note
+							</button>
+							<button type="button" class="dp-btn dp-btn-small" data-action="step-skip" aria-pressed="false">
+								<Icon name="fa6-solid:eye-slash" aria-hidden="true" /> Skip
+							</button>
+						</div>
+						<span class="dp-strip-time" data-strip-time></span>
+						<textarea id="dp-note" class="dp-note" rows="2" maxlength="1000" placeholder="Arms cross on 7" aria-label="Note for this step" data-note hidden></textarea>
+					</div>
+				</section>
 			</div>
 		</section>
+
+		<dialog class="dp-dialog" data-delete-dialog aria-labelledby="dp-delete-title">
+			<form method="dialog">
+				<h2 id="dp-delete-title">Delete <span data-delete-name></span>?</h2>
+				<p>This removes the video and its steps from this device. You can't undo this.</p>
+				<div class="dp-dialog-actions">
+					<button type="submit" class="dp-btn" value="cancel" autofocus>Cancel</button>
+					<button type="submit" class="dp-btn dp-btn-danger-solid" value="delete"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> Delete</button>
+				</div>
+			</form>
+		</dialog>
 
 		<p class="dp-loading" data-loading>Loading…</p>
 
@@ -250,27 +289,40 @@ const jsIcons = {
 				<summary><h2>How to use</h2></summary>
 				<ol class="dp-steps">
 					<li><strong>Add a dance.</strong> Choose a video, or try the sample. It's saved on this device and isn't uploaded.</li>
-					<li><strong>Split into steps.</strong> Play the video, pause where a move ends and tap <em>Split</em>. Keep going to the end. To fix a step, put the playhead where it should start or end and tap <em>Trim start</em> or <em>Trim end</em>, or drag its marker on the timeline. <em>Join</em> puts a step back together with the one before it.</li>
-					<li><strong>Practise one step.</strong> Tap a step number, then loop it at 0.5× or 0.25× with Mirror on.</li>
-					<li><strong>Move through the steps.</strong> Tap <em>Next</em> when you're ready for the next one.</li>
-					<li><strong>Put it together.</strong> Tap <em>Play all steps</em> and build back up to 1×.</li>
+					<li><strong>Split it into steps.</strong> Play the video, pause where a move ends and tap <em>Split</em>. Keep going to the end. To fix a step, put the playhead where it should start or end and tap <em>Trim start</em> or <em>Trim end</em>, or drag its marker on the timeline. <em>Join</em> puts a step back together with the one before it.</li>
+					<li><strong>Tidy up.</strong> Tap a step number to play it once. <em>Skip</em> leaves a part out when you practise (an intro, say), and <em>Note</em> adds a reminder to the step.</li>
+					<li><strong>Practise.</strong> Tap <em>Practise</em>. The video fills the screen and loops one step. Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down, mirror it or play all the steps.</li>
+					<li><strong>Finish.</strong> Tap <span aria-hidden="true">✕</span>, press <kbd>Esc</kbd> or go back to return to the steps.</li>
 				</ol>
 			</details>
 
 			<details class="dp-card dp-shortcuts" data-shortcuts>
-				<summary><h2>Keyboard shortcuts</h2></summary>
+				<summary><h2>Shortcuts</h2></summary>
+				<h3 class="dp-keys-title">Touch, in practice</h3>
+				<dl class="dp-keys">
+					<div><dt class="dp-gesture">Tap</dt><dd>Show / hide the controls</dd></div>
+					<div><dt class="dp-gesture">Swipe up</dt><dd>Next step</dd></div>
+					<div><dt class="dp-gesture">Swipe down</dt><dd>Previous step</dd></div>
+				</dl>
+				<h3 class="dp-keys-title">Mouse, in practice</h3>
+				<dl class="dp-keys">
+					<div><dt class="dp-gesture">Click</dt><dd>Play / pause</dd></div>
+					<div><dt class="dp-gesture">Move</dt><dd>Show the controls</dd></div>
+				</dl>
+				<h3 class="dp-keys-title">Keyboard</h3>
 				<dl class="dp-keys">
 					<div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div>
 					<div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 1s (<kbd>Shift</kbd> for 5s)</dd></div>
 					<div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd></div>
-					<div><dt><kbd>S</kbd> <kbd>T</kbd> <kbd>E</kbd> <kbd>J</kbd></dt><dd>Split, Trim start, Trim end, Join (set up)</dd></div>
+					<div><dt><kbd>S</kbd> <kbd>T</kbd> <kbd>E</kbd> <kbd>J</kbd></dt><dd>Split, Trim start, Trim end, Join</dd></div>
 					<div><dt><kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo (<kbd>Shift</kbd> to redo)</dd></div>
+					<div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next step (practice)</dd></div>
 					<div><dt><kbd>P</kbd> <kbd>N</kbd></dt><dd>Previous / next step</dd></div>
 					<div><dt><kbd>A</kbd></dt><dd>Play all steps</dd></div>
 					<div><dt><kbd>M</kbd></dt><dd>Mirror on / off</dd></div>
 					<div><dt><kbd>U</kbd></dt><dd>Sound on / off</dd></div>
 					<div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Speed 0.25×, 0.5×, 0.75×, 1×</dd></div>
-					<div><dt><kbd>F</kbd></dt><dd>Full screen</dd></div>
+					<div><dt><kbd>Esc</kbd></dt><dd>Leave practice</dd></div>
 					<div><dt><kbd>?</kbd></dt><dd>Show / hide this list</dd></div>
 				</dl>
 			</details>

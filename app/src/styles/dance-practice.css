@@ -3,7 +3,6 @@
    scoped under .dp. Uses the site tokens from global.css. */
 
 .dp {
-	--dp-video-max: 58svh;
 	--dp-tap: 44px;
 	--dp-skip: #9aa1aa;
 	padding: 1.25rem 0 1rem;
@@ -151,10 +150,7 @@
 	transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.dp-btn svg,
-.dp-icon-btn svg,
-.dp-step-btn svg,
-.dp-step-play svg {
+.dp-btn svg {
 	flex: none;
 }
 
@@ -224,20 +220,6 @@
 .dp-btn-block {
 	width: 100%;
 	margin-top: 1rem;
-}
-
-.dp-icon-btn {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: var(--dp-tap);
-	height: var(--dp-tap);
-	padding: 0;
-	border: 0;
-	border-radius: var(--radius-full);
-	background: rgba(0, 0, 0, 0.55);
-	color: #fff;
-	font-size: 1.1rem;
 }
 
 /* Play / pause icon swap */
@@ -441,71 +423,79 @@
 	font-size: 0.88rem;
 }
 
-/* ---------- Dance view: top bar ---------- */
 
-.dp-topbar {
+/* Small square icon button (library card delete) */
+.dp-step-btn {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 0.5rem;
-	margin-bottom: 1rem;
-}
-
-.dp-back {
-	justify-self: start;
-	padding-left: 0.25rem;
-}
-
-.dp-dance-name {
-	margin: 0;
-	font-size: clamp(1.35rem, 4.5vw, 1.8rem);
-	line-height: 1.2;
-	overflow-wrap: anywhere;
-}
-
-.dp-modes {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 4px;
-	padding: 4px;
-	border-radius: var(--radius-md);
-	background: var(--bg-inset);
-}
-
-.dp-mode-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.45rem;
-	min-height: var(--dp-tap);
+	place-items: center;
+	flex: none;
+	width: var(--dp-tap);
+	height: var(--dp-tap);
+	padding: 0;
 	border: 0;
 	border-radius: var(--radius-sm);
 	background: transparent;
 	color: var(--text-muted);
-	font-weight: 600;
-	font-size: 0.98rem;
+	font-size: 1rem;
 }
 
-.dp-mode-btn svg {
-	flex: none;
-}
-
-.dp-mode-btn[aria-pressed="true"] {
-	background: var(--bg-elevated);
-	color: var(--text);
-	box-shadow: var(--shadow-sm);
-}
-
-[data-theme="dark"] .dp-mode-btn[aria-pressed="true"] {
+.dp-step-btn:hover {
 	background: var(--bg-subtle);
-	color: var(--brand);
+	color: var(--text);
 }
 
-@media (min-width: 900px) {
-	.dp-topbar {
-		grid-template-columns: auto minmax(0, 1fr) minmax(20rem, auto);
-		align-items: center;
-		gap: 1rem;
+/* ---------- Dance view: top bar ---------- */
+
+.dp-topbar {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.dp-back {
+	padding-inline: 0.6rem;
+}
+
+@media (max-width: 599px) {
+	.dp-back-text {
+		display: none;
 	}
+}
+
+.dp-dance-name {
+	margin: 0;
+	font-size: clamp(1.15rem, 4vw, 1.65rem);
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+
+.dp-head-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.dp-practise-btn {
+	padding-inline: 1.1rem;
+}
+
+.dp-btn-square {
+	min-width: var(--dp-tap);
+	padding-inline: 0.55rem;
+}
+
+.dp-btn-danger-solid {
+	background: #b42318;
+	border-color: #b42318;
+	color: #fff;
+}
+
+.dp-btn-danger-solid:hover {
+	background: #912018;
+	border-color: #912018;
 }
 
 .dp-relink {
@@ -524,145 +514,968 @@
 	flex: 1 1 16rem;
 }
 
-/* ---------- Dance view: layout ---------- */
+/* ---------- Menus and popovers ---------- */
+
+.dp-menu-anchor {
+	position: relative;
+}
+
+.dp-pop {
+	position: absolute;
+	z-index: 40;
+	display: grid;
+	min-width: 11rem;
+	padding: 0.35rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--bg-elevated);
+	box-shadow: var(--shadow-lg);
+}
+
+.dp-menu {
+	top: calc(100% + 0.35rem);
+	right: 0;
+}
+
+.dp-pop-up {
+	bottom: calc(100% + 0.35rem);
+	right: 0;
+}
+
+.dp-pop-item {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: var(--dp-tap);
+	padding: 0.4rem 0.75rem;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text);
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.dp-pop-item:hover,
+.dp-pop-item:focus-visible {
+	background: var(--bg-subtle);
+}
+
+.dp-pop-item.is-danger {
+	color: #b42318;
+}
+
+[data-theme="dark"] .dp-pop-item.is-danger {
+	color: #ff8a7a;
+}
+
+.dp-pop-check {
+	visibility: hidden;
+}
+
+.dp-pop-item[aria-pressed="true"] {
+	font-weight: 700;
+}
+
+.dp-pop-item[aria-pressed="true"] .dp-pop-check {
+	visibility: visible;
+}
+
+/* ---------- Dance view: layout ----------
+   The video always fits on screen. --dp-ar is the video's width / height (set
+   when it loads) and --dp-video-h the most height the video may take. */
+
+.dp {
+	--dp-site-head: 4.25rem; /* the site's sticky header */
+	/* Phone: leave room under the video for the edit tools, timeline and play row. */
+	--dp-video-h: max(12rem, calc(100svh - var(--dp-site-head) - 26rem));
+}
 
 .dp-app {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 1rem;
+	gap: 0.75rem;
 	align-items: start;
-}
-
-.dp-panel {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 1rem;
-	min-width: 0;
 }
 
 .dp-stage-col {
 	min-width: 0;
 }
 
+.dp-panel {
+	min-width: 0;
+}
+
 @media (min-width: 900px) {
 	.dp {
-		--dp-video-max: calc(100svh - 9rem);
+		--dp-video-h: calc(100svh - var(--dp-site-head) - 7.5rem);
 	}
 
+	/* Video beside the controls; its column is as wide as the video needs (up to 60%). */
 	.dp-app {
-		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-		gap: 1.5rem;
+		grid-template-columns: min(60%, calc(var(--dp-video-h) * var(--dp-ar, 1.7778))) minmax(0, 1fr);
+		gap: 1.25rem;
 	}
 
 	.dp-stage-col {
 		position: sticky;
-		top: 5.25rem;
+		top: calc(var(--dp-site-head) + 1rem);
 	}
 }
 
-/* Show only the panel for the current mode */
-.dp[data-mode="practise"] .dp-setup,
-.dp[data-mode="practise"] .dp-cuts,
-.dp[data-mode="practise"] .dp-transport,
-.dp[data-mode="setup"] .dp-practise {
-	display: none;
+/* A phone on its side: side by side too, using the full height. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 899px) {
+	.dp {
+		--dp-video-h: max(10rem, calc(100svh - var(--dp-site-head) - 6.75rem));
+	}
+
+	.dp-app {
+		grid-template-columns: min(50%, calc(var(--dp-video-h) * var(--dp-ar, 1.7778))) minmax(0, 1fr);
+	}
+
+	.dp-stage-col {
+		position: sticky;
+		top: calc(var(--dp-site-head) + 0.5rem);
+	}
 }
 
 /* ---------- Video ---------- */
 
 .dp-video-wrap {
 	position: relative;
-	display: flex;
-	justify-content: center;
-	align-items: center;
+	width: min(100%, calc(var(--dp-video-h) * var(--dp-ar, 1.7778)));
+	aspect-ratio: var(--dp-ar, 16 / 9);
+	margin-inline: auto;
 	border-radius: var(--radius-lg);
 	background: #000;
 	overflow: hidden;
+	outline: none;
 }
 
 .dp-video {
 	display: block;
 	width: 100%;
-	height: auto;
-	max-height: 58vh;
-	max-height: var(--dp-video-max);
+	height: 100%;
 	object-fit: contain;
 	background: #000;
 	cursor: pointer;
 }
 
+/* Mirror is for practising; the setup page shows the video the right way round. */
 .dp-video.is-mirrored {
 	transform: scaleX(-1);
 }
 
-.dp-stage-bar {
+.dp-video-wrap:not(.is-practice) .dp-video.is-mirrored {
+	transform: none;
+}
+
+/* ---------- Setup panel ---------- */
+
+.dp-panel .dp-seek {
+	margin-top: 0.1rem;
+}
+
+/* Play row: moving the playhead and play/pause are one joined control;
+   sound and speed sit apart on the right, each with its own look. */
+.dp-transport {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.6rem;
+}
+
+.dp-jog {
+	display: flex;
+	align-items: center;
+	flex: 1;
+	min-width: 0;
+	gap: 2px;
+	padding: 3px;
+	border-radius: var(--radius-full);
+	background: var(--bg-inset);
+}
+
+.dp-jog-btn {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 2.6rem;
+	padding: 0 0.2rem;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--text);
+	font-weight: 600;
+	font-size: 0.92rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.dp-jog-btn:hover {
+	background: var(--bg-elevated);
+}
+
+/* A thin divider between the two buttons on each side of play. */
+.dp-jog-btn + .dp-jog-btn {
+	position: relative;
+}
+
+.dp-jog-btn + .dp-jog-btn::before {
+	content: "";
+	position: absolute;
+	left: -1px;
+	top: 25%;
+	bottom: 25%;
+	width: 1px;
+	background: var(--border-strong);
+}
+
+.dp-unit {
+	margin-left: 1px;
+	font-weight: 500;
+	color: var(--text-muted);
+}
+
+.dp-play {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 3.25rem;
+	height: 3.25rem;
+	margin-block: -0.35rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: var(--brand);
+	color: var(--brand-contrast);
+	font-size: 1.25rem;
+	box-shadow: 0 6px 18px -6px var(--brand-glow);
+	transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.dp-play:hover {
+	background: var(--brand-hover);
+}
+
+.dp-play .dp-icon-play {
+	transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.dp-play:active {
+		transform: scale(0.95);
+	}
+}
+
+.dp-transport-side {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex: none;
+}
+
+/* Sound: a plain round icon button. */
+.dp-round-btn {
+	display: grid;
+	place-items: center;
+	width: var(--dp-tap);
+	height: var(--dp-tap);
+	padding: 0;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--text);
+	font-size: 1rem;
+}
+
+.dp-round-btn:hover {
+	border-color: var(--brand);
+}
+
+.dp-round-btn[aria-pressed="true"] {
+	color: var(--brand);
+	border-color: var(--brand);
+}
+
+/* Speed: a gauge and the current speed, in a pill. */
+.dp-speed-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: var(--dp-tap);
+	padding: 0 0.75rem;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-full);
+	background: var(--bg-subtle);
+	color: var(--text);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.dp-speed-btn svg {
+	color: var(--text-muted);
+}
+
+.dp-speed-btn:hover,
+.dp-speed-btn[aria-expanded="true"] {
+	border-color: var(--brand);
+}
+
+/* Sound on / off icon swap */
+.dp-mute .dp-icon-muted,
+.dp-mute[aria-pressed="true"] .dp-icon-unmuted {
 	display: none;
+}
+
+.dp-mute[aria-pressed="true"] .dp-icon-muted {
+	display: block;
+}
+
+/* Small phones: drop the "s" and tighten up so it all stays on one row. */
+@media (max-width: 479px) {
+	.dp-transport {
+		gap: 0.35rem;
+	}
+
+	.dp-unit {
+		display: none;
+	}
+
+	.dp-jog-btn {
+		font-size: 0.8rem;
+		letter-spacing: -0.01em;
+	}
+
+	.dp-play {
+		width: 2.9rem;
+		height: 2.9rem;
+		font-size: 1.1rem;
+	}
+
+	.dp-transport-side {
+		gap: 0.3rem;
+	}
+
+	.dp-round-btn {
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+
+	.dp-speed-btn {
+		min-height: 2.5rem;
+		padding-inline: 0.55rem;
+		gap: 0.25rem;
+	}
+}
+
+/* ---------- Step chips ---------- */
+
+.dp-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-top: 0.9rem;
+	padding: 4px;
+	margin-inline: -4px;
+}
+
+/* Phones: one row that scrolls sideways, to keep the page short. */
+@media (max-width: 899px) {
+	.dp-panel .dp-chips {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: thin;
+	}
+}
+
+.dp-chip {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	padding: 0 0.45rem;
+	border: 2px solid color-mix(in srgb, var(--step-color) 55%, transparent);
+	border-bottom: 5px solid var(--step-color);
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, var(--step-color) 16%, var(--bg-elevated));
+	color: var(--text);
+	font-weight: 700;
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.dp-chip:hover {
+	border-color: var(--step-color);
+}
+
+.dp-chip.is-selected,
+.dp-chip.is-range {
+	background: var(--step-color);
+	color: #fff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+	box-shadow:
+		0 0 0 2px var(--bg-elevated),
+		0 0 0 4px var(--text);
+}
+
+/* Skipped: grey stripes and a crossed-out eye instead of a number. */
+.dp-chip.is-skip,
+.dp-chip.is-skip.is-selected {
+	border-color: var(--dp-skip);
+	border-style: dashed;
+	border-bottom-style: solid;
+	background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dp-skip) 45%, transparent) 0 4px, transparent 4px 8px), var(--bg-elevated);
+	color: var(--text-muted);
+	text-shadow: none;
+}
+
+.dp-chip.has-note::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--text);
+	box-shadow: 0 0 0 1.5px var(--bg-elevated);
+}
+
+/* ---------- The selected step's popover ----------
+   A small bubble under the chips, its arrow pointing at the selected chip.
+   main.js sets --bubble-x (where the bubble starts) and --arrow-x. */
+
+.dp-strip {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.75rem;
+	width: max-content;
+	max-width: 100%;
+	margin-top: 0.7rem;
+	margin-left: var(--bubble-x, 0px);
+	padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+	border: 1px solid var(--border-strong);
+	border-top: 3px solid var(--step-color, var(--border-strong));
+	border-radius: var(--radius-md);
+	background: var(--bg-elevated);
+	box-shadow: var(--shadow-md);
+}
+
+/* The arrow: a rotated square sharing the bubble's top border colour. */
+.dp-strip::before {
+	content: "";
+	position: absolute;
+	top: -8px;
+	left: var(--arrow-x, 1.4rem);
+	width: 12px;
+	height: 12px;
+	background: var(--step-color, var(--border-strong));
+	transform: translateX(-50%) rotate(45deg);
+	border-radius: 2px 0 0 0;
+}
+
+.dp-strip-time {
+	color: var(--text-muted);
+	font-size: 0.72rem;
+	opacity: 0.85;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.dp-strip-actions {
+	display: flex;
+	gap: 0.3rem;
+}
+
+.dp-strip-actions .dp-btn {
+	min-height: 2.25rem;
+	padding-inline: 0.6rem;
+	font-size: 0.85rem;
+}
+
+.dp .dp-note {
+	flex-basis: 100%;
+	width: min(24rem, calc(100vw - 5rem));
+	margin-bottom: 0.15rem;
+	font-family: var(--font-body);
+}
+
+/* ---------- Practice: the video area covers the screen ---------- */
+
+body.dp-practice-lock {
+	overflow: hidden;
+}
+
+/* The sticky video column would trap the practice screen's z-index under the
+   setup panel and site header, so it lets go while practising. */
+.dp.is-practising .dp-stage-col {
+	position: static;
+}
+
+.dp-video-wrap.is-practice {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	width: 100%;
+	height: 100vh;
+	height: 100dvh;
+	max-width: none;
+	aspect-ratio: auto;
+	margin: 0;
+	border-radius: 0;
+	touch-action: none; /* swipes change step; no scrolling or pull-to-refresh */
+	overscroll-behavior: contain;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.dp-video-wrap:fullscreen {
+	width: 100%;
+	height: 100%;
+}
+
+.dp-video-wrap.is-practice .dp-video {
+	cursor: inherit;
+}
+
+.dp-video-wrap.is-practice:not(.show-ui) {
+	cursor: none;
+}
+
+.dp-pui,
+.dp-pui-osd,
+.dp-pui-note {
+	display: none;
+}
+
+.is-practice .dp-pui {
+	display: block;
+	position: absolute;
+	inset: 0;
+	color: #fff;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 200ms ease;
+}
+
+.is-practice.show-ui .dp-pui {
+	opacity: 1;
+}
+
+.is-practice.show-ui .dp-pui :is(button, input, .dp-pop) {
+	pointer-events: auto;
+}
+
+.dp-pui-top {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 2.5rem max(0.75rem, env(safe-area-inset-left));
+	background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
+}
+
+.dp-pui-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.15rem 0.75rem;
+	min-width: 0;
+	margin: 0;
+	font-weight: 700;
+	font-size: 1.1rem;
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.dp-pui-loop {
+	font-weight: 500;
+	font-size: 0.95rem;
+	opacity: 0.8;
+	font-variant-numeric: tabular-nums;
+}
+
+.dp-pui-play {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	width: 4.75rem;
+	height: 4.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.5);
+	color: #fff;
+	font-size: 1.9rem;
+	transform: translate(-50%, -50%);
+}
+
+.dp-pui-play .dp-icon-play {
+	transform: translateX(3px);
+}
+
+.dp-pui-bottom {
 	position: absolute;
 	left: 0;
 	right: 0;
 	bottom: 0;
+	padding: 2.5rem max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+	background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+}
+
+.dp-pbtn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: var(--dp-tap);
+	height: var(--dp-tap);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	font-size: 1.1rem;
+}
+
+.dp-pbtn:hover {
+	background: rgba(0, 0, 0, 0.7);
+}
+
+.dp-pbtn[aria-pressed="true"] {
+	background: var(--brand);
+	color: var(--brand-contrast);
+}
+
+.dp-pbtn:focus-visible,
+.dp-pui-play:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}
+
+.dp-pbtn-num,
+.dp-pbtn-text {
+	font-weight: 700;
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.dp-pbtn-text {
+	width: auto;
+	min-width: var(--dp-tap);
+	padding: 0 0.6rem;
+	border-radius: 22px;
+}
+
+.dp-pui-group,
+.dp-pui-steps,
+.dp-pui-opts {
+	display: flex;
 	align-items: center;
-	gap: 0.6rem;
-	padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
-	background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+	gap: 0.4rem;
+}
+
+/* Bar layout (black bars above and below, or none): controls along the bottom. */
+.dp-video-wrap[data-layout="bar"] .dp-pui-bottom {
+	padding-bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--dp-tap) + 0.4rem);
+}
+
+.dp-video-wrap[data-layout="bar"] .dp-pui-group {
+	position: absolute;
+	left: max(0.75rem, env(safe-area-inset-left));
+	right: max(0.75rem, env(safe-area-inset-right));
+	bottom: max(0.75rem, env(safe-area-inset-bottom));
+	justify-content: space-between;
+}
+
+/* Rail layout (black bars at the sides): a column down the right-hand side. */
+.dp-video-wrap[data-layout="rail"] .dp-pui-group {
+	position: absolute;
+	right: max(1rem, env(safe-area-inset-right));
+	top: 50%;
+	flex-direction: column;
+	gap: 1rem;
+	transform: translateY(-50%);
+}
+
+.dp-video-wrap[data-layout="rail"] .dp-pui-steps,
+.dp-video-wrap[data-layout="rail"] .dp-pui-opts {
+	flex-direction: column;
+}
+
+/* Short screens (a phone on its side): the rail becomes two columns, steps beside options. */
+@media (max-height: 520px) {
+	.dp-video-wrap[data-layout="rail"] .dp-pui-group {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.dp-video-wrap[data-layout="rail"] .dp-pui-opts {
+		gap: 0.3rem;
+	}
+
+	.dp-video-wrap[data-layout="rail"] .dp-pop {
+		right: calc(max(1rem, env(safe-area-inset-right)) + 2 * var(--dp-tap) + 1.25rem);
+	}
+}
+
+@media (max-width: 400px) {
+	.dp-video-wrap[data-layout="bar"] .dp-pbtn {
+		width: 40px;
+		height: 40px;
+	}
+
+	.dp-video-wrap[data-layout="bar"] .dp-pbtn-text {
+		width: auto;
+		min-width: 40px;
+		padding-inline: 0.45rem;
+	}
+
+	.dp-video-wrap[data-layout="bar"] :is(.dp-pui-group, .dp-pui-steps, .dp-pui-opts) {
+		gap: 0.25rem;
+	}
+}
+
+/* Practice timeline */
+.dp-pseek {
+	position: relative;
+	height: 2.25rem;
+	touch-action: none;
+}
+
+.dp-pseek-track {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: 10px;
+	transform: translateY(-50%);
+	border-radius: 5px;
+	background: rgba(255, 255, 255, 0.22);
+	overflow: hidden;
+}
+
+.dp-pseek-track .dp-seg {
+	box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.6);
+}
+
+.dp-pseek-track .dp-seg-range {
+	border-width: 2px;
+	border-color: #fff;
+	border-radius: 5px;
+	background: transparent;
+}
+
+.dp-pseek-progress {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: calc(var(--progress, 0) * 100%);
+	background: rgba(255, 255, 255, 0.35);
+	pointer-events: none;
+}
+
+.dp-pseek-input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+}
+
+.dp-pseek-input::-webkit-slider-runnable-track {
+	height: 100%;
+	background: transparent;
+}
+
+.dp-pseek-input::-moz-range-track {
+	height: 100%;
+	background: transparent;
+}
+
+.dp-pseek-input::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	margin-top: calc((2.25rem - 18px) / 2);
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.dp-pseek-input::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.dp-pseek-input:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+/* Practice popovers: speed and the step picker */
+.dp-pui .dp-pop {
+	border-color: rgba(255, 255, 255, 0.14);
+	background: rgba(22, 22, 24, 0.95);
 	color: #fff;
 }
 
-.dp-stage-status {
-	flex: 1;
-	min-width: 0;
-	font-weight: 600;
-	font-size: 1.05rem;
-	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-	overflow: hidden;
-	text-overflow: ellipsis;
+.dp-pui .dp-pop-item {
+	color: #fff;
+}
+
+.dp-pui .dp-pop-item:hover,
+.dp-pui .dp-pop-item:focus-visible {
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.dp-video-wrap[data-layout="bar"] .dp-pop {
+	bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--dp-tap) + 0.6rem);
+	right: max(0.75rem, env(safe-area-inset-right));
+}
+
+.dp-video-wrap[data-layout="bar"] .dp-pop-steps {
+	right: auto;
+	left: max(0.75rem, env(safe-area-inset-left));
+}
+
+.dp-video-wrap[data-layout="rail"] .dp-pop {
+	top: 50%;
+	right: calc(max(1rem, env(safe-area-inset-right)) + var(--dp-tap) + 0.75rem);
+	transform: translateY(-50%);
+}
+
+.dp-pop-steps {
+	width: max-content;
+	max-width: min(22rem, calc(100vw - 2rem));
+	max-height: 55vh;
+	overflow-y: auto;
+}
+
+.dp-chips-pop {
+	margin: 0;
+	padding: 6px;
+}
+
+.dp-pui .dp-chip {
+	--bg-elevated: #1c1c1f;
+	color: #fff;
+}
+
+.dp-pui .dp-chip.is-selected {
+	box-shadow:
+		0 0 0 2px #1c1c1f,
+		0 0 0 4px #fff;
+}
+
+/* The note (shown with the Note button), like subtitles: it stays while the controls hide. */
+.is-practice .dp-pui-note:not([hidden]) {
+	display: block;
+	position: absolute;
+	z-index: 1;
+	top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.6rem);
+	left: 50%;
+	width: max-content;
+	max-width: min(34rem, calc(100% - 2rem));
+	margin: 0;
+	padding: 0.5rem 0.9rem;
+	border-radius: var(--radius-md);
+	background: rgba(0, 0, 0, 0.72);
+	color: #fff;
+	font-size: 1.1rem;
+	font-weight: 500;
+	line-height: 1.4;
+	text-align: center;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.dp-pui-note.is-empty {
+	font-style: italic;
+	opacity: 0.8;
+}
+
+/* Feedback in the middle of the screen: "0.5×", "Mirror on", "Step 3" */
+.is-practice .dp-pui-osd {
+	display: block;
+	position: absolute;
+	left: 50%;
+	top: 28%;
+	z-index: 2;
+	padding: 0.5rem 1.1rem;
+	border-radius: var(--radius-full);
+	background: rgba(0, 0, 0, 0.7);
+	color: #fff;
+	font-size: 1.2rem;
+	font-weight: 700;
 	white-space: nowrap;
+	transform: translate(-50%, -50%);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 250ms ease;
 }
 
-.dp-video-wrap:fullscreen,
-.dp-video-wrap.is-focus {
-	border-radius: 0;
-	width: 100%;
-	height: 100%;
+.is-practice .dp-pui-osd.is-on {
+	opacity: 1;
 }
 
-.dp-video-wrap:-webkit-full-screen {
-	border-radius: 0;
-	width: 100%;
-	height: 100%;
+.is-practice .dp-pui-osd:empty {
+	display: none;
 }
 
-.dp-video-wrap:fullscreen .dp-video,
-.dp-video-wrap.is-focus .dp-video {
-	width: 100%;
-	height: 100%;
-	max-height: none;
+/* ---------- Delete confirmation ---------- */
+
+.dp-dialog {
+	width: min(26rem, calc(100% - 2rem));
+	padding: 1.25rem 1.25rem 1rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background: var(--bg-elevated);
+	color: var(--text);
+	box-shadow: var(--shadow-lg);
 }
 
-.dp-video-wrap:-webkit-full-screen .dp-video {
-	width: 100%;
-	height: 100%;
-	max-height: none;
+.dp-dialog::backdrop {
+	background: rgba(0, 0, 0, 0.5);
 }
 
-.dp-video-wrap:fullscreen .dp-stage-bar,
-.dp-video-wrap.is-focus .dp-stage-bar {
+.dp-dialog h2 {
+	font-size: 1.2rem;
+	overflow-wrap: anywhere;
+}
+
+.dp-dialog p {
+	margin: 0.5rem 0 1.1rem;
+	color: var(--text-muted);
+	line-height: 1.5;
+}
+
+.dp-dialog-actions {
 	display: flex;
-}
-
-.dp-video-wrap:-webkit-full-screen .dp-stage-bar {
-	display: flex;
-}
-
-.dp-video-wrap.is-focus {
-	position: fixed;
-	inset: 0;
-	z-index: 60;
-	height: 100dvh;
-}
-
-body.dp-focus-lock {
-	overflow: hidden;
+	justify-content: flex-end;
+	gap: 0.5rem;
 }
 
 /* ---------- Seek bar and cuts ---------- */
@@ -848,358 +1661,157 @@ body.dp-focus-lock {
 	font-weight: 500;
 }
 
-/* ---------- Transport ---------- */
+/* ---------- Set up: edit toolbar ---------- */
 
-.dp-transport {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5rem;
-	margin-top: 0.75rem;
-}
-
-.dp-btn-nudge {
-	min-width: 3rem;
-	padding: 0.4rem 0.5rem;
-	font-variant-numeric: tabular-nums;
-}
-
-.dp-play {
+.dp-edit-bar {
 	display: grid;
-	place-items: center;
-	flex: none;
-	width: 4.5rem;
-	height: 4.5rem;
-	padding: 0;
-	border: 0;
-	border-radius: var(--radius-full);
-	background: var(--brand);
-	color: var(--brand-contrast);
-	font-size: 1.75rem;
-	box-shadow: 0 6px 18px -6px var(--brand-glow);
-	transition: background var(--transition-fast), transform var(--transition-fast);
-}
-
-.dp-play:hover {
-	background: var(--brand-hover);
-}
-
-.dp-play .dp-icon-play {
-	transform: translateX(2px);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.dp-play:active {
-		transform: scale(0.95);
-	}
-}
-
-/* ---------- Speed and toggles ---------- */
-
-.dp-speed {
-	margin-top: 1rem;
-}
-
-.dp-speed-head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	margin-bottom: 0.35rem;
-}
-
-.dp-speed-now {
-	font-family: var(--font-display);
-	font-size: 1.6rem;
-	font-weight: 700;
-	line-height: 1;
-	color: var(--brand);
-	font-variant-numeric: tabular-nums;
-}
-
-.dp-segmented {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 4px;
-	padding: 4px;
-	border-radius: var(--radius-md);
-	background: var(--bg-inset);
-}
-
-.dp-seg-btn {
-	min-height: var(--dp-tap);
-	padding: 0.25rem;
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--text);
-	font-weight: 600;
-	font-size: 0.98rem;
-	font-variant-numeric: tabular-nums;
-}
-
-.dp-seg-btn:hover {
-	background: var(--bg-elevated);
-}
-
-.dp-seg-btn[aria-pressed="true"] {
-	background: var(--brand);
-	color: var(--brand-contrast);
-	box-shadow: var(--shadow-sm);
-}
-
-.dp-toggles {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 0.5rem;
-	margin-top: 0.75rem;
-}
-
-.dp-toggle {
-	width: 100%;
-	padding-inline: 0.35rem;
-	font-size: 0.9rem;
-}
-
-.dp-toggle .dp-icon-muted,
-.dp-toggle[aria-pressed="true"] .dp-icon-unmuted {
-	display: none;
-}
-
-.dp-toggle[aria-pressed="true"] .dp-icon-muted {
-	display: block;
-}
-
-/* ---------- Set up ---------- */
-
-.dp-setup-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.5rem;
-	margin-top: 0.6rem;
-}
-
-.dp-inline-field {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	color: var(--text-muted);
-	font-size: 0.95rem;
-}
-
-.dp-inline-field select {
-	width: auto;
-}
-
-.dp-step-list {
-	list-style: none;
-	margin: 1rem 0 0;
-	padding: 0;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, auto);
 	gap: 0.4rem;
+	margin-bottom: 0.85rem;
 }
 
-.dp-step {
-	min-width: 0;
-	border: 1px solid var(--border);
-	border-left: 6px solid var(--step-color);
-	border-radius: var(--radius-md);
-	background: var(--bg-elevated);
-}
-
-[data-theme="dark"] .dp-step {
-	background: var(--bg-subtle);
-}
-
-.dp-step.is-selected {
-	border-color: var(--brand);
-	border-left-color: var(--step-color);
-	box-shadow: 0 0 0 2px var(--brand-glow);
-}
-
-.dp-step.is-skip .dp-step-name,
-.dp-step.is-skip .dp-step-time {
-	opacity: 0.6;
-}
-
-.dp-step-row {
-	display: flex;
-	align-items: center;
-	gap: 0.15rem;
-	padding: 0.2rem;
-}
-
-.dp-step-play,
-.dp-step-btn {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: var(--dp-tap);
-	height: var(--dp-tap);
-	padding: 0;
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--text-muted);
-	font-size: 1rem;
-}
-
-.dp-step-play {
-	color: var(--brand);
-}
-
-.dp-step-play:hover,
-.dp-step-btn:hover {
-	background: var(--bg-subtle);
-	color: var(--text);
-}
-
-.dp-step-btn[aria-pressed="true"],
-.dp-step-btn[aria-expanded="true"] {
-	color: var(--brand);
-}
-
-.dp-step-main {
-	display: flex;
+.dp-tool {
 	flex-direction: column;
-	flex: 1;
-	min-width: 0;
-}
-
-.dp .dp-step-name {
-	min-height: 36px;
-	padding: 0.2rem 0.4rem;
-	border: 1px solid transparent;
-	background: transparent;
-	font-weight: 600;
-}
-
-.dp .dp-step-name:hover,
-.dp .dp-step-name:focus {
-	border-color: var(--border-strong);
-	background: var(--bg-elevated);
-}
-
-.dp-step-name::placeholder {
-	color: var(--text);
-	opacity: 1;
-}
-
-.dp-step-time {
-	padding: 0 0.45rem 0.2rem;
-	font-size: 0.85rem;
-	color: var(--text-muted);
-	font-variant-numeric: tabular-nums;
-}
-
-.dp .dp-step-notes {
-	display: block;
-	width: calc(100% - 1rem);
-	margin: 0 0.5rem 0.5rem;
-	font-family: var(--font-body);
-}
-
-/* ---------- Practise ---------- */
-
-.dp-practise-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	flex-wrap: wrap;
-}
-
-.dp-practise-head h2 {
-	flex: 1 1 0;
-	min-width: 0;
-	font-size: 1.45rem;
-	overflow-wrap: anywhere;
-}
-
-.dp-pills {
-	position: relative;
-	display: flex;
-	gap: 0.4rem;
-	margin: 0.75rem -1rem 0;
-	padding: 0.25rem 1rem 0.5rem;
-	overflow-x: auto;
-	scroll-padding-inline: 1rem;
-	scrollbar-width: thin;
-}
-
-.dp-pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	flex: none;
-	max-width: 12rem;
-	min-height: var(--dp-tap);
-	min-width: var(--dp-tap);
-	justify-content: center;
-	padding: 0.3rem 0.7rem;
-	border: 2px solid var(--border-strong);
-	border-bottom: 4px solid var(--step-color);
-	border-radius: var(--radius-md);
-	background: var(--bg-elevated);
-	color: var(--text);
-	font-weight: 600;
-}
-
-.dp-pill svg {
-	flex: none;
-	color: #10b981;
-}
-
-.dp-pill-name {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-weight: 500;
-}
-
-.dp-pill.is-range {
-	background: var(--brand-subtle);
-	border-color: var(--brand);
-	border-bottom-color: var(--step-color);
-}
-
-.dp-pill.is-current {
-	background: var(--brand);
-	color: var(--brand-contrast);
-}
-
-.dp-pill.is-current svg {
-	color: inherit;
-}
-
-.dp-big-controls {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	align-items: center;
-	gap: 0.75rem;
-	margin-top: 0.75rem;
-}
-
-.dp-big-side {
+	gap: 0.2rem;
 	min-height: 3.5rem;
+	padding: 0.35rem 0.25rem;
+	font-size: 0.85rem;
+	white-space: nowrap;
+}
+
+.dp-tool svg {
 	font-size: 1.05rem;
 }
 
-.dp-big-play {
-	width: 5.25rem;
-	height: 5.25rem;
-	font-size: 2rem;
+.dp-tool-icon {
+	width: 3rem;
 }
 
-.dp-loop-status {
-	min-height: 1.5em;
-	margin: 0.5rem 0 0;
-	text-align: center;
-	font-weight: 600;
-	font-size: 1.1rem;
-	font-variant-numeric: tabular-nums;
+.dp-tool:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.dp-tool[data-action="split"] {
+	background: var(--brand);
+	border-color: var(--brand);
+	color: var(--brand-contrast);
+}
+
+@media (max-width: 479px) {
+	.dp-tool {
+		font-size: 0.78rem;
+		padding-inline: 0.15rem;
+	}
+
+	.dp-tool-icon {
+		width: 2.75rem;
+	}
+}
+
+/* "Trim start" is the longest label: give it a little more room. */
+.dp-edit-bar {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) repeat(2, auto);
+}
+
+/* Beat the general .dp button font size. */
+.dp .dp-tool {
+	font-size: 0.85rem;
+}
+
+@media (max-width: 479px) {
+	.dp .dp-tool {
+		font-size: 0.78rem;
+	}
+}
+
+/* Toolbar with Trim end: four labelled tools, then Undo / Redo. */
+.dp-edit-bar {
+	grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, auto);
+}
+
+.dp-flip {
+	transform: scaleX(-1);
+}
+
+/* On phones the two-word labels wrap onto two lines. */
+@media (max-width: 479px) {
+	.dp .dp-tool {
+		white-space: normal;
+		line-height: 1.1;
+		text-align: center;
+	}
+}
+
+/* Toolbar labels: a tight line height so the icon and label sit centred in the button. */
+.dp .dp-tool span {
+	line-height: 1.15;
+}
+
+/* The last step has no step after it, so no divider at its end. */
+.dp-seg.is-last {
+	box-shadow: none;
+}
+
+/* Dance name: tap anywhere on it to rename in place. The pencil follows the last word. */
+.dp-name-btn {
+	display: inline-block;
+	max-width: 100%;
+	min-height: var(--dp-tap);
+	margin: 0 -0.4rem;
+	padding: 0.15rem 0.4rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	text-align: left;
+	overflow-wrap: anywhere;
+	cursor: text;
+	transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.dp-name-btn:hover,
+.dp-name-btn:focus-visible {
+	border-color: var(--border);
+	background: var(--bg-subtle);
+}
+
+.dp-name-tail {
+	white-space: nowrap;
+}
+
+.dp-name-pen {
+	width: 0.55em;
+	height: 0.55em;
+	margin-left: 0.4em;
+	vertical-align: 0.05em;
+	color: var(--text-muted);
+	opacity: 0.6;
+	transition: opacity var(--transition-fast);
+}
+
+.dp-name-btn:hover .dp-name-pen,
+.dp-name-btn:focus-visible .dp-name-pen {
+	opacity: 1;
+}
+
+.dp input.dp-name-input {
+	margin: 0 -0.4rem;
+	width: calc(100% + 0.8rem);
+	min-height: var(--dp-tap);
+	padding: 0.15rem 0.4rem;
+	border: 1px solid var(--brand);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent);
+	font: inherit;
+	font-size: inherit;
+	line-height: 1.2;
+}
+
+.dp-name-btn[hidden],
+.dp-name-input[hidden] {
+	display: none;
 }
 
 /* ---------- Fields ---------- */
@@ -1230,37 +1842,11 @@ body.dp-focus-lock {
 	resize: vertical;
 }
 
-.dp textarea[data-json-text] {
-	font-family: var(--font-mono);
-}
 
 [data-theme="dark"] .dp select,
 [data-theme="dark"] .dp input[type="text"],
 [data-theme="dark"] .dp textarea {
 	background: var(--bg-subtle);
-}
-
-/* ---------- Dance options ---------- */
-
-.dp-more {
-	padding-block: 0.25rem;
-}
-
-.dp-more-body {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 0.75rem;
-	padding: 0.25rem 0 0.75rem;
-}
-
-.dp-more-body .dp-hint {
-	margin: 0;
-}
-
-.dp-data-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
 }
 
 /* ---------- Details / summary ---------- */
@@ -1314,6 +1900,20 @@ body.dp-focus-lock {
 
 .dp-steps li {
 	margin-bottom: 0.5rem;
+}
+
+.dp-keys-title {
+	margin: 0.75rem 0 0.35rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+.dp-gesture {
+	font-weight: 600;
+	font-size: 0.9rem;
 }
 
 .dp-keys {
@@ -1428,280 +2028,6 @@ body.dp-focus-lock {
 		transition: none !important;
 		animation: none !important;
 	}
-}
-
-/* In practise mode the step controls come straight after the video. */
-.dp[data-mode="practise"] .dp-practise {
-	order: -1;
-}
-
-/* Toggles: icon above a short label, so they fit three across on phones. */
-.dp-toggle {
-	flex-direction: column;
-	gap: 0.2rem;
-	min-height: 3.5rem;
-	font-size: 0.85rem;
-	white-space: nowrap;
-}
-
-.dp-inline-field span {
-	white-space: nowrap;
-}
-
-/* Play all steps: sits beside the step title, highlighted while all steps loop. */
-.dp-play-all {
-	flex: none;
-	min-height: var(--dp-tap);
-	border-radius: 999px;
-	padding-inline: 0.9rem;
-}
-
-.dp-play-all[hidden] {
-	display: none;
-}
-
-/* Dance name: tap anywhere on it to rename in place. The pencil follows the last word. */
-.dp-name-btn {
-	display: inline-block;
-	max-width: 100%;
-	min-height: var(--dp-tap);
-	margin: 0 -0.4rem;
-	padding: 0.15rem 0.4rem;
-	border: 1px solid transparent;
-	border-radius: var(--radius-sm);
-	background: none;
-	color: inherit;
-	font: inherit;
-	line-height: inherit;
-	text-align: left;
-	overflow-wrap: anywhere;
-	cursor: text;
-	transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.dp-name-btn:hover,
-.dp-name-btn:focus-visible {
-	border-color: var(--border);
-	background: var(--bg-subtle);
-}
-
-.dp-name-tail {
-	white-space: nowrap;
-}
-
-.dp-name-pen {
-	width: 0.55em;
-	height: 0.55em;
-	margin-left: 0.4em;
-	vertical-align: 0.05em;
-	color: var(--text-muted);
-	opacity: 0.6;
-	transition: opacity var(--transition-fast);
-}
-
-.dp-name-btn:hover .dp-name-pen,
-.dp-name-btn:focus-visible .dp-name-pen {
-	opacity: 1;
-}
-
-.dp input.dp-name-input {
-	margin: 0 -0.4rem;
-	width: calc(100% + 0.8rem);
-	min-height: var(--dp-tap);
-	padding: 0.15rem 0.4rem;
-	border: 1px solid var(--brand);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent);
-	font: inherit;
-	font-size: inherit;
-	line-height: 1.2;
-}
-
-.dp-name-btn[hidden],
-.dp-name-input[hidden] {
-	display: none;
-}
-
-/* Nudge row: four equal buttons around play, so ±0.1s fits on a 360px phone. */
-.dp-transport {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
-	gap: 0.4rem;
-	max-width: 26rem;
-	margin-inline: auto;
-}
-
-.dp-btn-nudge {
-	min-width: 0;
-	padding-inline: 0.25rem;
-	white-space: nowrap;
-}
-
-/* Set up nudges: −0.5 −0.3 −0.1 ▶ +0.1 +0.3 +0.5 in one row,
-   or play on top with the six nudges underneath on small phones. */
-.dp-transport {
-	grid-template-columns: repeat(3, minmax(0, 1fr)) auto repeat(3, minmax(0, 1fr));
-	max-width: 34rem;
-}
-
-@media (max-width: 479px) {
-	.dp-transport {
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		row-gap: 0.6rem;
-	}
-
-	.dp-transport .dp-play {
-		grid-column: 1 / -1;
-		grid-row: 1;
-		justify-self: center;
-	}
-}
-
-/* Set up: one card. Video controls on top, then splitting and the step list. */
-.dp-setup {
-	margin-top: 1rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--border);
-}
-
-.dp-setup-row {
-	flex-wrap: nowrap;
-	align-items: stretch;
-}
-
-.dp-setup-row [data-action="undo"] {
-	flex: none;
-}
-
-/* Mirror, sound and full screen are for practising. */
-.dp[data-mode="setup"] .dp-toggles,
-.dp[data-mode="setup"] [data-mirror-hint] {
-	display: none;
-}
-
-/* Show the video the right way round while splitting, even if Mirror is on for practice. */
-.dp[data-mode="setup"] .dp-video.is-mirrored {
-	transform: none;
-}
-
-/* ---------- Set up: edit toolbar ---------- */
-
-.dp-edit-bar {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, auto);
-	gap: 0.4rem;
-	margin-bottom: 0.85rem;
-}
-
-.dp[data-mode="practise"] .dp-edit-bar {
-	display: none;
-}
-
-.dp-tool {
-	flex-direction: column;
-	gap: 0.2rem;
-	min-height: 3.5rem;
-	padding: 0.35rem 0.25rem;
-	font-size: 0.85rem;
-	white-space: nowrap;
-}
-
-.dp-tool svg {
-	font-size: 1.05rem;
-}
-
-.dp-tool-icon {
-	width: 3rem;
-}
-
-.dp-tool:disabled {
-	opacity: 0.4;
-	cursor: not-allowed;
-}
-
-.dp-tool[data-action="split"] {
-	background: var(--brand);
-	border-color: var(--brand);
-	color: var(--brand-contrast);
-}
-
-/* Step rows: tap anywhere on a row to select it; the selected row shows its notes. */
-.dp-setup .dp-step {
-	cursor: pointer;
-}
-
-.dp-step-time svg {
-	width: 0.8em;
-	height: 0.8em;
-	vertical-align: -0.05em;
-}
-
-@media (max-width: 479px) {
-	.dp-tool {
-		font-size: 0.78rem;
-		padding-inline: 0.15rem;
-	}
-
-	.dp-tool-icon {
-		width: 2.75rem;
-	}
-}
-
-/* "Trim start" is the longest label: give it a little more room. */
-.dp-edit-bar {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) repeat(2, auto);
-}
-
-/* Beat the general .dp button font size. */
-.dp .dp-tool {
-	font-size: 0.85rem;
-}
-
-@media (max-width: 479px) {
-	.dp .dp-tool {
-		font-size: 0.78rem;
-	}
-}
-
-/* Toolbar with Trim end: four labelled tools, then Undo / Redo. */
-.dp-edit-bar {
-	grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, auto);
-}
-
-.dp-flip {
-	transform: scaleX(-1);
-}
-
-/* On phones the two-word labels wrap onto two lines. */
-@media (max-width: 479px) {
-	.dp .dp-tool {
-		white-space: normal;
-		line-height: 1.1;
-		text-align: center;
-	}
-}
-
-/* Toolbar labels: a tight line height so the icon and label sit centred in the button. */
-.dp .dp-tool span {
-	line-height: 1.15;
-}
-
-/* The last step has no step after it, so no divider at its end. */
-.dp-seg.is-last {
-	box-shadow: none;
-}
-
-/* Line the play and skip buttons up with the name box, not the name + time block. */
-.dp-step-row {
-	align-items: flex-start;
-}
-
-.dp .dp-step-name {
-	min-height: var(--dp-tap);
-}
-
-/* Breathing room between the card edge and the step name box. */
-.dp-step-row {
-	padding: 0.55rem 0.4rem 0.2rem 0.2rem;
 }
 
 /* ---------- Edit preview: what Split / Trim / Join would do (hover or keyboard focus) ---------- */

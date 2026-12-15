@@ -1,19 +1,18 @@
 {
-  "_comment": "Sample for /tools/dance-practice. 'steps' uses the same format as 'Export steps' in the tool: each step only has its end time in seconds, e.g. { \"end\": 8.2, \"name\": \"Intro\", \"notes\": \"\", \"skip\": true }. Each step starts where the previous one ends, and the last step always runs to the end of the video. While 'steps' is empty, the sample is split every 'splitEvery' seconds.",
+  "_comment": "Sample for /tools/dance-practice, in the same format as 'Export steps': each step only has its end time in seconds. Each step starts where the previous one ends, and the last step always runs to the end of the video.",
   "app": "jeminpro-dance-practice",
-  "version": 3,
+  "version": 1,
   "dance": {
     "name": "Sample dance"
   },
   "video": "/tools/dance-practice/sample-dance.mp4",
-  "splitEvery": 8,
   "steps": [
-    { "end": 4.747, "name": "", "notes": "", "skip": false },
-    { "end": 9.735, "name": "", "notes": "", "skip": false },
-    { "end": 14.619, "name": "", "notes": "", "skip": false },
-    { "end": 19.491, "name": "", "notes": "", "skip": false },
-    { "end": 24.584, "name": "", "notes": "", "skip": false },
-    { "end": 34.224, "name": "", "notes": "", "skip": false },
-    { "end": 37.756, "name": "", "notes": "", "skip": false }
+    { "end": 4.747, "notes": "", "skip": false },
+    { "end": 9.735, "notes": "", "skip": false },
+    { "end": 14.619, "notes": "", "skip": false },
+    { "end": 19.491, "notes": "", "skip": false },
+    { "end": 24.584, "notes": "", "skip": false },
+    { "end": 34.224, "notes": "", "skip": false },
+    { "end": 37.756, "notes": "", "skip": false }
   ]
 }
