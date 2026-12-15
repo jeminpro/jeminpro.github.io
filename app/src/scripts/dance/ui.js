@@ -120,43 +120,84 @@ export function renderChips(container, { steps, selected, inRange = () => false,
 
 // ---------- Library ----------
 
-/** @returns {() => void} cleanup that revokes thumbnail URLs */
-export function renderDanceList(list, dances, icon) {
+/** Card shapes: the thumbnail box follows the video. Width / height. */
+const SHAPES = { portrait: 2 / 3, square: 1, landscape: 16 / 9 };
+
+function shapeFor(ratio) {
+	if (!ratio) return "landscape";
+	if (ratio < 0.9) return "portrait";
+	if (ratio > 1.1) return "landscape";
+	return "square";
+}
+
+/**
+ * Width / height of each dance's video, so its card comes out the right shape with
+ * no jump: the saved aspect if there is one, else read from the saved thumbnail.
+ * @returns {Promise<Map<string | number, number>>}
+ */
+export async function thumbRatios(dances) {
+	const ratios = new Map();
+	await Promise.all(
+		dances.map(async (dance) => {
+			if (dance.aspect > 0) return void ratios.set(dance.id, dance.aspect);
+			if (!(dance.thumb instanceof Blob) || typeof createImageBitmap !== "function") return;
+			try {
+				const bitmap = await createImageBitmap(dance.thumb);
+				ratios.set(dance.id, bitmap.width / bitmap.height);
+				bitmap.close();
+			} catch {
+				/* unreadable thumbnail: the card falls back to landscape */
+			}
+		}),
+	);
+	return ratios;
+}
+
+/**
+ * The library: one card per dance, a big thumbnail with the name under it.
+ * Portrait videos get a tall card, landscape ones a wide card; a row shares one height.
+ * The whole card opens the dance; deleting is done from the dance's own page.
+ * @returns {() => void} cleanup that revokes thumbnail URLs
+ */
+export function renderDanceList(list, dances, icon, ratios = new Map(), lead = null) {
 	const urls = [];
 	const items = dances.map((dance) => {
-		const total = (dance.steps || []).filter((s) => !s.skip).length;
 		let thumb;
+		let backdrop = null;
 		if (dance.thumb instanceof Blob) {
 			const url = URL.createObjectURL(dance.thumb);
 			urls.push(url);
-			thumb = el("img", { src: url, alt: "", class: "dp-thumb-img" });
+			// The frame is shown whole; a blurred copy fills the rest of the box,
+			// so tall and wide videos both look right.
+			backdrop = { "--dp-thumb": `url("${url}")` };
+			thumb = el("img", { src: url, alt: "", class: "dp-thumb-img", loading: "lazy" });
 		} else {
 			thumb = icon("video");
 		}
-		const meta = [formatTime(dance.duration, 0), total > 1 ? `${total} steps` : "Not split yet"];
+		const shape = shapeFor(ratios.get(dance.id));
 		return el(
 			"li",
-			{ class: "dp-dance-card", dataset: { id: String(dance.id) } },
+			{ class: `dp-dance-card is-${shape}`, dataset: { id: String(dance.id) }, style: { "--dp-card-ar": SHAPES[shape].toFixed(4) } },
 			el(
 				"button",
 				{ type: "button", class: "dp-dance-open", dataset: { action: "open-dance" }, "aria-label": `Open ${dance.name}` },
-				el("span", { class: "dp-thumb" }, thumb),
 				el(
 					"span",
-					{ class: "dp-dance-text" },
-					el("span", { class: "dp-dance-title" }, dance.name, dance.sample ? el("span", { class: "dp-badge" }, "Sample") : null),
-					el("span", { class: "dp-dance-meta" }, meta.join(" · ")),
-					dance.hasVideo === false ? el("span", { class: "dp-dance-warn" }, icon("warn"), " Video not saved on this device") : null,
+					{ class: `dp-thumb${backdrop ? " has-img" : ""}`, style: backdrop },
+					thumb,
+					dance.sample ? el("span", { class: "dp-badge" }, "Sample") : null,
+					// The name sits on the picture, so every tile lines up whatever its length.
+					el(
+						"span",
+						{ class: "dp-dance-text" },
+						el("span", { class: "dp-dance-title" }, dance.name),
+						dance.hasVideo === false ? el("span", { class: "dp-dance-warn" }, icon("warn"), " Video not saved") : null,
+					),
 				),
-			),
-			el(
-				"button",
-				{ type: "button", class: "dp-step-btn dp-dance-delete", dataset: { action: "delete-card" }, "aria-label": `Delete ${dance.name}` },
-				icon("trash"),
 			),
 		);
 	});
-	list.replaceChildren(...items);
+	list.replaceChildren(...(lead ? [lead] : []), ...items);
 	return () => urls.forEach((url) => URL.revokeObjectURL(url));
 }
 

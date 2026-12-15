@@ -146,11 +146,23 @@ export async function requestPersistence() {
 	}
 }
 
-export async function storageEstimate() {
+/**
+ * How much space the saved dances take: their videos, thumbnails and steps.
+ * Counted from our own records, not navigator.storage.estimate(): that covers the
+ * whole site, is rounded on purpose, and keeps counting space the browser hasn't
+ * given back yet after a delete, so it shows megabytes even with no dances.
+ */
+export async function dancesSize() {
 	try {
-		if (!navigator.storage?.estimate) return null;
-		const { usage = 0, quota = 0 } = await navigator.storage.estimate();
-		return { usage, quota };
+		const blobSize = (value) => (value instanceof Blob ? value.size : 0);
+		const [dances, media] = await Promise.all([
+			run(DANCES, "readonly", (store) => store.getAll()),
+			run(MEDIA, "readonly", (store) => store.getAll()),
+		]);
+		let bytes = 0;
+		for (const { thumb, ...rest } of dances || []) bytes += blobSize(thumb) + JSON.stringify(rest).length;
+		for (const record of media || []) bytes += blobSize(record.blob);
+		return { count: dances?.length || 0, bytes };
 	} catch {
 		return null;
 	}

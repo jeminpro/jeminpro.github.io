@@ -1,11 +1,11 @@
 /* Dance Practice Player (/tools/dance-practice).
    Global because parts of the page are built in the browser; everything is
-   scoped under .dp. Uses the site tokens from global.css. */
+   scoped under .dp, which is ToolLayout's shell (the bar and the page).
+   Uses the site tokens from global.css. */
 
 .dp {
 	--dp-tap: 44px;
 	--dp-skip: #9aa1aa;
-	padding: 1.25rem 0 1rem;
 }
 
 .dp [hidden] {
@@ -15,54 +15,6 @@
 .dp-loading {
 	color: var(--text-muted);
 	padding: 2rem 0;
-}
-
-/* ---------- Intro ---------- */
-
-.dp-intro h1 {
-	margin: 0 0 0.35rem;
-	font-size: clamp(1.7rem, 5vw, 2.3rem);
-	line-height: 1.15;
-}
-
-.dp-crumb {
-	margin: 0 0 0.25rem;
-	font-size: 0.9rem;
-}
-
-.dp-crumb a {
-	color: var(--text-muted);
-	text-decoration: none;
-}
-
-.dp-crumb a:hover {
-	color: var(--brand);
-	text-decoration: underline;
-}
-
-.dp-lede {
-	margin: 0 0 0.6rem;
-	color: var(--text-muted);
-	max-width: 42rem;
-}
-
-.dp-privacy {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin: 0 0 1.25rem;
-	padding: 0.35rem 0.8rem;
-	border-radius: var(--radius-full);
-	background: var(--brand-subtle);
-	color: var(--text);
-	font-size: 0.92rem;
-	font-weight: 500;
-	line-height: 1.4;
-}
-
-.dp-privacy [data-icon] {
-	flex: none;
-	color: var(--brand);
 }
 
 /* ---------- Shared ---------- */
@@ -290,196 +242,236 @@
 	border-radius: var(--radius-lg);
 }
 
-.dp-shelf-head {
+/* Cards share one thumbnail height per row; each is as wide as its shape needs
+   (--dp-card-ar, set per card: 2:3 portrait, 1:1 square, 16:9 landscape). */
+.dp-dance-list {
+	--dp-card-h: 12rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
 	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0.85rem;
 }
 
-.dp-dance-list {
-	list-style: none;
-	margin: 1rem 0 0;
-	padding: 0;
-	display: grid;
-	gap: 0.75rem;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+@media (min-width: 750px) {
+	.dp-dance-list {
+		--dp-card-h: 14rem;
+		gap: 1.25rem;
+	}
 }
 
 .dp-dance-card {
-	position: relative;
-	display: flex;
-	align-items: stretch;
+	flex: none;
+	width: calc(var(--dp-card-h) * var(--dp-card-ar, 1.7778));
+	max-width: 100%;
 	min-width: 0;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-lg);
-	background: var(--bg-elevated);
-	box-shadow: var(--shadow-sm);
-	transition: border-color var(--transition-med), box-shadow var(--transition-med);
-}
-
-.dp-dance-card:hover {
-	border-color: var(--brand-glow);
-	box-shadow: var(--shadow-md);
 }
 
 .dp-dance-open {
-	display: flex;
-	align-items: center;
-	gap: 0.85rem;
-	flex: 1;
-	min-width: 0;
-	padding: 0.75rem;
+	display: block;
+	width: 100%;
+	padding: 0;
 	border: 0;
-	border-radius: var(--radius-lg);
-	background: transparent;
+	background: none;
 	color: var(--text);
 	text-align: left;
 }
 
 .dp-thumb {
+	position: relative;
 	display: grid;
 	place-items: center;
-	flex: none;
-	width: 4.5rem;
-	height: 4.5rem;
-	border-radius: var(--radius-md);
-	background: #000;
-	color: rgba(255, 255, 255, 0.7);
-	font-size: 1.4rem;
+	width: 100%;
+	aspect-ratio: var(--dp-card-ar, 16 / 9);
+	border-radius: var(--radius-lg);
+	background: #111;
+	color: rgba(255, 255, 255, 0.55);
+	font-size: 2rem;
 	overflow: hidden;
+	isolation: isolate;
+	box-shadow: var(--shadow-sm);
+	transition: box-shadow var(--transition-med), transform var(--transition-med);
+}
+
+/* A blurred copy of the frame behind it, filling the box. */
+.dp-thumb.has-img::before {
+	content: "";
+	position: absolute;
+	inset: -12%;
+	z-index: -1;
+	background: var(--dp-thumb) center / cover;
+	filter: blur(18px) brightness(0.65);
 }
 
 .dp-thumb-img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	object-fit: contain;
+	transition: transform var(--transition-med);
 }
 
+.dp-dance-open:hover .dp-thumb,
+.dp-dance-open:focus-visible .dp-thumb {
+	box-shadow: var(--shadow-md), 0 0 0 2px var(--brand);
+}
+
+.dp-dance-open:focus-visible {
+	outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.dp-dance-open:hover .dp-thumb-img {
+		transform: scale(1.03);
+	}
+}
+
+/* The name, on a dark fade at the bottom of the picture. */
 .dp-dance-text {
+	position: absolute;
+	inset: auto 0 0;
 	display: flex;
 	flex-direction: column;
-	gap: 0.2rem;
+	gap: 0.15rem;
 	min-width: 0;
-	flex: 1;
+	padding: 2.75rem 0.75rem 0.65rem;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.45) 55%, transparent);
+	color: #fff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	pointer-events: none;
 }
 
+/* Up to two lines, as portrait cards are narrow. */
 .dp-dance-title {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	min-width: 0;
+	overflow: hidden;
+	overflow-wrap: anywhere;
 	font-family: var(--font-display);
 	font-weight: 600;
-	font-size: 1.05rem;
-	line-height: 1.3;
-	overflow-wrap: anywhere;
+	font-size: 0.95rem;
+	line-height: 1.25;
 }
 
+/* "Sample", on the thumbnail's corner. */
 .dp-badge {
-	flex: none;
-	padding: 0.05rem 0.45rem;
+	position: absolute;
+	top: 0.5rem;
+	left: 0.5rem;
+	padding: 0.1rem 0.45rem;
 	border-radius: var(--radius-full);
-	background: var(--brand-subtle);
-	color: var(--brand);
+	background: rgba(0, 0, 0, 0.55);
+	color: #fff;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
 	font-family: var(--font-body);
-	font-size: 0.72rem;
+	font-size: 0.65rem;
 	font-weight: 600;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 }
 
-.dp-dance-meta {
-	color: var(--text-muted);
-	font-size: 0.9rem;
-}
-
-
-
 .dp-dance-warn {
 	display: flex;
 	align-items: center;
-	gap: 0.35rem;
-	font-size: 0.85rem;
-	color: #b54708;
+	gap: 0.3rem;
+	font-size: 0.75rem;
+	line-height: 1.3;
+	color: #fcd34d;
 }
 
-[data-theme="dark"] .dp-dance-warn {
-	color: #fbbf24;
+/* "Add a dance": the first tile, the same height as the dances. */
+.dp-add-card {
+	flex: none;
+	width: calc(var(--dp-card-h) * 0.6667);
 }
 
-.dp-dance-delete {
-	align-self: center;
-	margin-right: 0.35rem;
+.dp .dp-add-open {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.7rem;
+	width: 100%;
+	height: var(--dp-card-h);
+	padding: 1rem;
+	border: 2px dashed var(--border-strong, var(--border));
+	border-radius: var(--radius-lg);
+	background: var(--surface-subtle, transparent);
+	color: var(--text-muted, var(--text));
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-size: 0.95rem;
+	line-height: 1.25;
+	text-align: center;
+	transition: border-color var(--transition-med), color var(--transition-med), background var(--transition-med);
+}
+
+.dp-add-icon {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 50%;
+	background: var(--brand);
+	color: #fff;
+	font-size: 1.1rem;
+	transition: transform var(--transition-med);
+}
+
+.dp-add-open:hover,
+.dp-add-open:focus-visible {
+	border-color: var(--brand);
+	background: var(--brand-subtle);
+	color: var(--brand);
+	outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.dp-add-open:hover .dp-add-icon {
+		transform: scale(1.08);
+	}
 }
 
 .dp-sample-link {
-	margin-top: 0.75rem;
+	margin-top: 1.25rem;
 }
 
-.dp-storage {
-	margin: 1rem 0 0;
+/* On the help page, under the intro. */
+.dp-help-head .dp-storage {
+	margin: 0.4rem 0 0;
 	color: var(--text-faint);
 	font-size: 0.88rem;
 }
 
-
-/* Small square icon button (library card delete) */
-.dp-step-btn {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: var(--dp-tap);
-	height: var(--dp-tap);
-	padding: 0;
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--text-muted);
-	font-size: 1rem;
-}
-
-.dp-step-btn:hover {
-	background: var(--bg-subtle);
-	color: var(--text);
-}
-
-/* ---------- Dance view: top bar ---------- */
-
-.dp-topbar {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.75rem;
-}
-
-.dp-back {
-	padding-inline: 0.6rem;
-}
-
-@media (max-width: 599px) {
-	.dp-back-text {
-		display: none;
-	}
-}
+/* ---------- Dance view: in the tool bar ----------
+   The dance name is the last breadcrumb; Practise and the menu sit on the right. */
 
 .dp-dance-name {
-	margin: 0;
-	font-size: clamp(1.15rem, 4vw, 1.65rem);
-	line-height: 1.2;
-	overflow-wrap: anywhere;
+	display: flex;
 	min-width: 0;
 }
 
-.dp-head-actions {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
+.dp-practise-btn {
+	min-height: 2.5rem;
+	padding-inline: 1rem;
+	border-radius: var(--radius-full);
 }
 
-.dp-practise-btn {
-	padding-inline: 1.1rem;
+/* Phone: just the play icon, so the dance name has room. */
+@media (max-width: 479px) {
+	.dp-practise-btn {
+		width: 2.5rem;
+		padding: 0;
+	}
+
+	.dp-practise-text {
+		display: none;
+	}
 }
 
 .dp-btn-square {
@@ -588,9 +580,9 @@
    when it loads) and --dp-video-h the most height the video may take. */
 
 .dp {
-	--dp-site-head: 4.25rem; /* the site's sticky header */
+	--dp-site-head: var(--tool-bar-h, 3.5rem); /* ToolLayout's sticky bar */
 	/* Phone: leave room under the video for the edit tools, timeline and play row. */
-	--dp-video-h: max(12rem, calc(100svh - var(--dp-site-head) - 26rem));
+	--dp-video-h: max(12rem, calc(100svh - var(--dp-site-head) - 22.5rem));
 }
 
 .dp-app {
@@ -610,7 +602,7 @@
 
 @media (min-width: 900px) {
 	.dp {
-		--dp-video-h: calc(100svh - var(--dp-site-head) - 7.5rem);
+		--dp-video-h: calc(100svh - var(--dp-site-head) - 2rem);
 	}
 
 	/* Video beside the controls; its column is as wide as the video needs (up to 60%). */
@@ -628,7 +620,7 @@
 /* A phone on its side: side by side too, using the full height. */
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 899px) {
 	.dp {
-		--dp-video-h: max(10rem, calc(100svh - var(--dp-site-head) - 6.75rem));
+		--dp-video-h: max(10rem, calc(100svh - var(--dp-site-head) - 2rem));
 	}
 
 	.dp-app {
@@ -1753,13 +1745,17 @@ body.dp-practice-lock {
 	box-shadow: none;
 }
 
-/* Dance name: tap anywhere on it to rename in place. The pencil follows the last word. */
+/* Dance name: tap anywhere on it to rename in place. It stays on one line in the
+   bar; a long name is cut short at the end of its first part, so the last word
+   and the pencil always show. */
 .dp-name-btn {
-	display: inline-block;
+	display: flex;
+	align-items: center;
 	max-width: 100%;
-	min-height: var(--dp-tap);
-	margin: 0 -0.4rem;
+	min-height: 2.25rem;
+	margin: 0;
 	padding: 0.15rem 0.4rem;
+	white-space: nowrap;
 	border: 1px solid transparent;
 	border-radius: var(--radius-sm);
 	background: none;
@@ -1778,7 +1774,15 @@ body.dp-practice-lock {
 	background: var(--bg-subtle);
 }
 
+.dp-name-head {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: pre;
+}
+
 .dp-name-tail {
+	flex: none;
 	white-space: nowrap;
 }
 
@@ -1798,15 +1802,26 @@ body.dp-practice-lock {
 }
 
 .dp input.dp-name-input {
-	margin: 0 -0.4rem;
-	width: calc(100% + 0.8rem);
-	min-height: var(--dp-tap);
+	margin: 0;
+	width: min(22rem, 100%);
+	min-height: 2.25rem;
 	padding: 0.15rem 0.4rem;
 	border: 1px solid var(--brand);
 	box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent);
 	font: inherit;
 	font-size: inherit;
 	line-height: 1.2;
+}
+
+/* Phone: the name is the second line of the bar's title, lined up with the line above. */
+@media (max-width: 749px) {
+	.dp-name-btn,
+	.dp input.dp-name-input {
+		position: relative;
+		left: -0.4rem;
+		min-height: 0;
+		padding-block: 0.1rem;
+	}
 }
 
 .dp-name-btn[hidden],
@@ -1849,62 +1864,86 @@ body.dp-practice-lock {
 	background: var(--bg-subtle);
 }
 
-/* ---------- Details / summary ---------- */
-
-.dp summary {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	min-height: var(--dp-tap);
-	cursor: pointer;
-	font-weight: 600;
-	list-style: none;
-}
-
-.dp summary::-webkit-details-marker {
-	display: none;
-}
-
-.dp summary::before {
-	content: "";
-	flex: none;
-	width: 0.5rem;
-	height: 0.5rem;
-	border-right: 2px solid currentColor;
-	border-bottom: 2px solid currentColor;
-	transform: rotate(-45deg);
-	margin-right: 0.25rem;
-	transition: transform var(--transition-fast);
-}
-
-.dp details[open] > summary::before {
-	transform: rotate(45deg);
-}
-
-/* ---------- Help ---------- */
+/* ---------- Help page (#help) ---------- */
 
 .dp-help {
+	max-width: 46rem;
+	padding: 0.5rem 0 1rem;
+}
+
+.dp-help-head h1 {
+	margin: 0 0 0.4rem;
+	font-size: clamp(1.6rem, 5vw, 2.1rem);
+	line-height: 1.15;
+}
+
+.dp-help-head p {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+.dp-guide {
+	list-style: none;
+	counter-reset: dp-guide;
+	margin: 1.75rem 0 0;
+	padding: 0;
 	display: grid;
-	gap: 1rem;
-	margin-top: 1.5rem;
+	gap: 1.25rem;
 }
 
-.dp-help .dp-card {
-	padding: 0.5rem 1rem;
+.dp-guide li {
+	counter-increment: dp-guide;
+	position: relative;
+	padding-left: 2.75rem;
 }
 
-.dp-steps {
-	margin: 0.25rem 0 0.75rem;
-	padding-left: 1.4rem;
+.dp-guide li::before {
+	content: counter(dp-guide);
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: 1.9rem;
+	height: 1.9rem;
+	border-radius: 50%;
+	background: var(--brand-subtle);
+	color: var(--brand);
+	font-family: var(--font-display);
+	font-weight: 700;
+	font-size: 0.95rem;
 }
 
-.dp-steps li {
-	margin-bottom: 0.5rem;
+.dp-guide h2 {
+	font-size: 1.05rem;
+	line-height: 1.9rem;
+}
+
+.dp-guide p {
+	margin: 0.1rem 0 0;
+	color: var(--text-muted);
+}
+
+.dp-help-section {
+	margin: 2.5rem 0 0 !important;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--border);
+}
+
+.dp-key-groups {
+	display: grid;
+	gap: 0 2.5rem;
+}
+
+@media (min-width: 750px) {
+	.dp-key-groups {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
 }
 
 .dp-keys-title {
-	margin: 0.75rem 0 0.35rem;
-	font-size: 0.8rem;
+	margin: 1rem 0 0.4rem;
+	font-size: 0.78rem;
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
@@ -1918,9 +1957,8 @@ body.dp-practice-lock {
 
 .dp-keys {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-	gap: 0.35rem 1.5rem;
-	margin: 0.25rem 0 0.75rem;
+	gap: 0.4rem;
+	margin: 0;
 }
 
 .dp-keys div {
@@ -1931,7 +1969,7 @@ body.dp-practice-lock {
 
 .dp-keys dt {
 	flex: none;
-	min-width: 4.5rem;
+	min-width: 5.5rem;
 }
 
 .dp-keys dd {

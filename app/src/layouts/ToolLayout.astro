@@ -1,0 +1,463 @@
+---
+// Layout for a single tool (/tools/<name>). Instead of the site header and
+// footer it has one slim bar, so the tool gets the screen:
+//
+//   [←] [JP] Tools / Tool name / (sub-page)          (tool actions) | [theme]
+//
+// - The back arrow goes to /tools. A tool with pages of its own takes it over
+//   with toolShell().setSubPage() from scripts/tool-shell.js.
+// - slot "trail": extra breadcrumb items, each an <li class="tb-crumb tb-crumb-sub">.
+// - slot "actions": the tool's own buttons, on the right of the bar.
+// - Any other attributes (class, data-*) go on the element that wraps the bar
+//   and the page, so a tool's script can treat both as one root.
+import BaseHead from "../components/BaseHead.astro";
+import LogoMark from "../components/Nav/LogoMark.astro";
+import { Icon } from "astro-icon/components";
+import { SITE_TITLE } from "../consts";
+
+interface Props {
+	title: string;
+	description?: string;
+	/** The tool's name, shown in the bar. Defaults to the page title. */
+	tool?: string;
+	class?: string;
+	[attr: string]: unknown;
+}
+
+const { title, description, tool = title, class: className, ...attrs } = Astro.props;
+const toolPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const hasActions = Astro.slots.has("actions");
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+
+	<body class="tool-page">
+		<div class:list={["tool-shell", className]} data-tool-shell {...attrs}>
+			<header class="tool-bar">
+				<div class="tool-bar-inner">
+					<a class="tb-back" href="/tools" data-tool-back aria-label="Back to Tools" title="Back to Tools">
+						<Icon name="bar/back" aria-hidden="true" />
+					</a>
+
+					<nav class="tb-trail" aria-label="Breadcrumb">
+						<ol>
+							<li class="tb-crumb tb-crumb-home">
+								<a class="tb-brand" href="/" title={`${SITE_TITLE} home`}>
+									<LogoMark class="tb-logo" label={SITE_TITLE} />
+								</a>
+							</li>
+							<li class="tb-crumb tb-crumb-tools"><a href="/tools">Tools</a></li>
+							<li class="tb-crumb tb-crumb-tool"><a href={toolPath} data-tool-home aria-current="page">{tool}</a></li>
+							<slot name="trail" />
+						</ol>
+					</nav>
+
+					<div class="tb-actions">
+						<slot name="actions" />
+						{hasActions && <span class="tb-rule" aria-hidden="true" />}
+						<button class="tb-icon-btn tb-theme" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+							<Icon name="bar/moon" class="icon-moon" aria-hidden="true" />
+							<Icon name="bar/sun" class="icon-sun" aria-hidden="true" />
+						</button>
+					</div>
+				</div>
+			</header>
+
+			<main class="tool-main">
+				<slot />
+			</main>
+
+			<footer class="tool-foot">
+				<a class="tool-foot-brand" href="/"><LogoMark class="tool-foot-logo" />jeminpro.com</a>
+				<span class="tool-foot-note">Free tools that run in your browser</span>
+				<a href="/tools">More tools</a>
+				<button class="tb-icon-btn tb-theme tool-foot-theme" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+					<Icon name="bar/moon" class="icon-moon" aria-hidden="true" />
+					<Icon name="bar/sun" class="icon-sun" aria-hidden="true" />
+				</button>
+			</footer>
+		</div>
+
+		<script>
+			import { bindThemeToggles } from "../scripts/theme-toggle.js";
+			bindThemeToggles();
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	.tool-shell {
+		--tool-bar-h: 3.5rem;
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-height: 100vh;
+		min-height: 100svh;
+	}
+
+	/* ---------- Bar ---------- */
+
+	.tool-bar {
+		position: sticky;
+		top: 0;
+		z-index: 30;
+		height: var(--tool-bar-h);
+		/* The site's red as a thin line along the top, so it still reads as jeminpro.com. */
+		background:
+			linear-gradient(var(--brand), var(--brand)) top / 100% 3px no-repeat,
+			var(--header-bg);
+		border-bottom: 1px solid var(--header-border);
+		-webkit-backdrop-filter: blur(14px) saturate(1.4);
+		backdrop-filter: blur(14px) saturate(1.4);
+		line-height: 1.3;
+	}
+
+	.tool-bar [hidden] {
+		display: none !important;
+	}
+
+	.tool-bar-inner {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		height: 100%;
+		width: 1300px;
+		max-width: calc(100% - 1rem);
+		margin: 0 auto;
+		padding-top: 3px;
+	}
+
+	.tb-back,
+	.tb-icon-btn {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+		text-decoration: none;
+		transition: background var(--transition-fast), color var(--transition-fast);
+	}
+
+	.tb-back:hover,
+	.tb-back:focus-visible,
+	.tb-icon-btn:hover,
+	.tb-icon-btn:focus-visible {
+		background: var(--bg-subtle);
+		color: var(--text);
+	}
+
+	/* A tool button that is switched on (say, a help page that is open). */
+	.tb-icon-btn[aria-pressed="true"] {
+		background: var(--brand-subtle);
+		color: var(--brand);
+	}
+
+	/* Line icons from src/icons/bar, all drawn on the same 24px grid and stroke. */
+	.tb-back [data-icon],
+	.tb-icon-btn [data-icon] {
+		font-size: 1.3rem;
+	}
+
+	/* ---------- Breadcrumb ---------- */
+
+	.tb-trail {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.tb-trail ol {
+		display: flex;
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		min-width: 0;
+	}
+
+	.tb-crumb {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		white-space: nowrap;
+	}
+
+	.tb-crumb > a {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--text-muted);
+		font-weight: 500;
+		text-decoration: none;
+		border-radius: 6px;
+		padding: 0.15rem 0.3rem;
+		transition: color var(--transition-fast), background var(--transition-fast);
+	}
+
+	.tb-crumb > a:hover {
+		color: var(--brand);
+	}
+
+	/* The page you're on. */
+	.tb-crumb > a[aria-current="page"],
+	.tb-crumb-sub {
+		color: var(--text);
+		font-family: var(--font-display);
+		font-weight: 600;
+	}
+
+	.tb-crumb > a[aria-current="page"]:hover {
+		color: var(--text);
+	}
+
+	.tb-brand {
+		flex: none;
+		display: flex;
+		padding: 0.2rem !important;
+		border-radius: var(--radius-sm) !important;
+	}
+
+	.tb-logo {
+		width: 2rem;
+		height: 2rem;
+		transition: transform var(--transition-med);
+	}
+
+	.tb-brand:hover .tb-logo {
+		transform: rotate(-5deg) scale(1.12);
+	}
+
+	.tb-crumb-sub {
+		flex: 0 1 auto;
+	}
+
+	.tb-crumb-sub > * {
+		min-width: 0;
+		max-width: 100%;
+		margin: 0;
+		font: inherit;
+		font-size: 1rem;
+		line-height: inherit;
+	}
+
+	/* ---------- Actions ---------- */
+
+	.tb-actions {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-left: auto;
+	}
+
+	.tb-rule {
+		width: 1px;
+		height: 1.5rem;
+		margin: 0 0.15rem;
+		background: var(--border);
+	}
+
+	.tb-theme .icon-sun,
+	[data-theme="dark"] .tb-theme .icon-moon {
+		display: none;
+	}
+
+	[data-theme="dark"] .tb-theme .icon-sun {
+		display: block;
+	}
+
+	/* The theme switch lives in the footer on a phone, to leave the bar to the tool. */
+	.tool-foot-theme {
+		display: none;
+	}
+
+	@media (max-width: 479px) {
+		.tool-bar .tb-theme,
+		.tool-bar .tb-rule {
+			display: none;
+		}
+
+		.tool-bar-inner {
+			gap: 0.2rem;
+		}
+
+		.tb-back {
+			width: 2.25rem;
+		}
+
+		.tb-actions {
+			gap: 0.15rem;
+		}
+
+		.tool-foot-theme {
+			display: inline-flex;
+			width: 2.25rem;
+			height: 2.25rem;
+		}
+
+		.tool-foot {
+			padding-block: 0.5rem;
+		}
+
+		.tool-foot-note {
+			display: none;
+		}
+	}
+
+	/* Phone: the logo, then a two-line title: where you came from over where you are. */
+	@media (max-width: 749px) {
+		.tb-trail ol {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			column-gap: 0.35rem;
+			align-items: center;
+		}
+
+		.tb-crumb {
+			grid-column: 2;
+		}
+
+		.tb-crumb-home {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+		}
+
+		.has-subpage .tb-crumb-tools {
+			display: none;
+		}
+
+		.tb-crumb > a {
+			padding: 0;
+		}
+
+		/* The line above the title: small and quiet. */
+		.tb-crumb-tools > a,
+		.has-subpage .tb-crumb-tool > a {
+			font-size: 0.72rem;
+			line-height: 1.2;
+			font-family: var(--font-body);
+			font-weight: 500;
+			color: var(--text-muted);
+		}
+
+		.tb-crumb > a[aria-current="page"] {
+			font-size: 0.98rem;
+			line-height: 1.25;
+		}
+
+		.tb-crumb-sub > * {
+			font-size: 0.98rem;
+			line-height: 1.25;
+		}
+
+		.tb-logo {
+			width: 1.75rem;
+			height: 1.75rem;
+		}
+	}
+
+	/* Wider: one line, Tools / Tool / Page. */
+	@media (min-width: 750px) {
+		.tool-bar-inner {
+			max-width: calc(100% - 2rem);
+			gap: 0.5rem;
+		}
+
+		.tb-crumb + .tb-crumb::before {
+			content: "/";
+			flex: none;
+			margin: 0 0.35rem;
+			color: var(--text-faint);
+			font-weight: 400;
+		}
+
+		.tb-crumb-home {
+			margin-right: 0.15rem;
+		}
+
+		.tb-crumb-home + .tb-crumb::before {
+			content: none;
+		}
+
+		.tb-crumb-home::after {
+			content: "";
+			width: 1px;
+			height: 1.4rem;
+			margin-left: 0.6rem;
+			background: var(--border);
+		}
+
+		.tb-crumb-tools,
+		.tb-crumb-tool {
+			flex: none;
+		}
+
+		.has-subpage .tb-crumb-tool {
+			flex: 0 1 auto;
+		}
+	}
+
+	/* ---------- Page ---------- */
+
+	.tool-shell > .tool-main {
+		flex: 1;
+		width: 1300px;
+		max-width: calc(100% - 2rem);
+		margin: 0 auto;
+		padding: 1rem 0 2rem;
+	}
+
+	/* ---------- Footer: one quiet line ---------- */
+
+	.tool-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem 0.9rem;
+		padding: 0.9rem 1rem;
+		border-top: 1px solid var(--border);
+		color: var(--text-muted);
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+
+	.tool-foot a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.tool-foot a:hover {
+		color: var(--brand);
+	}
+
+	.tool-foot-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--text) !important;
+		font-family: var(--font-display);
+		font-weight: 600;
+	}
+
+	.tool-foot-logo {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	.tool-foot-note::before,
+	.tool-foot-note + a::before {
+		/* "·" between the items */
+		content: "·";
+		margin-right: 0.9rem;
+		color: var(--text-faint);
+	}
+</style>

@@ -1,7 +1,10 @@
 // Dance Practice Player: a library of saved dances, a setup page for splitting
 // a video into steps, and a full-screen practice mode.
 // Routes: (no hash) = library, #dance=<n> = a dance's setup page,
-// #dance=<n>&practise = practice (added to history, so Back leaves practice).
+// #dance=<n>&practise = practice (added to history, so Back leaves practice),
+// #help = how to use. Opening help from a dance keeps the dance loaded underneath.
+// The page uses ToolLayout: its bar holds the dance name and actions, and its
+// back arrow goes up from a dance to the library (see scripts/tool-shell.js).
 
 import { createPlayer, UnsupportedVideoError } from "./player.js";
 import { createLooper } from "./looper.js";
@@ -22,10 +25,11 @@ import {
 	saveDance,
 	saveMedia,
 	savePrefs,
-	storageEstimate,
+	dancesSize,
 } from "./db.js";
-import { createIconFactory, createToaster, renderChips, renderCuts, renderDanceList, renderSegments, stepColor } from "./ui.js";
+import { createIconFactory, createToaster, renderChips, renderCuts, renderDanceList, renderSegments, stepColor, thumbRatios } from "./ui.js";
 import { bindKeyboard } from "./keyboard.js";
+import { toolShell } from "../tool-shell.js";
 import { clamp, debounce, formatLength, formatTime, waitForEvent } from "./util.js";
 
 const SPEEDS = [0.25, 0.5, 0.75, 1];
@@ -84,6 +88,7 @@ export function initDancePractice(root) {
 		library: $("[data-library]"),
 		welcome: $("[data-welcome]"),
 		shelf: $("[data-shelf]"),
+		addCard: $("[data-add-card]"),
 		danceList: $("[data-dance-list]"),
 		sampleExtra: $("[data-sample-extra]"),
 		storageLine: $("[data-storage-line]"),
@@ -138,11 +143,12 @@ export function initDancePractice(root) {
 		playAllBtn: $('.dp-pui [data-action="play-all"]'),
 		noteBtn: $('.dp-pui [data-action="note"]'),
 		// Help and dialogs
-		shortcuts: $("[data-shortcuts]"),
+		helpView: $("[data-help-view]"),
 		deleteDialog: $("[data-delete-dialog]"),
 		deleteName: $("[data-delete-name]"),
 	};
 
+	const shell = toolShell();
 	const icon = createIconFactory(root);
 	const toast = createToaster($("[data-toasts]"));
 	const player = createPlayer(dom.video);
@@ -234,31 +240,57 @@ export function initDancePractice(root) {
 
 	function readHash() {
 		const params = new URLSearchParams(location.hash.slice(1));
-		return { id: parseId(params.get("dance")), practise: params.has("practise") };
+		return { id: parseId(params.get("dance")), practise: params.has("practise"), help: params.has("help") };
 	}
 
 	const hashFor = (id, practise = false) => (id == null ? "" : `#dance=${encodeURIComponent(id)}${practise ? "&practise" : ""}`);
 
-	/** Navigate (adds a history entry so the back button returns to the library). */
+	/**
+	 * Navigate (adds a history entry so the back button returns to the library).
+	 * A dance opened from the library is marked, so going up can step back instead.
+	 */
 	function go(id) {
 		const hash = hashFor(id);
 		if (location.hash === hash || (!hash && !location.hash)) {
 			route();
 		} else if (hash) {
-			location.hash = hash; // fires hashchange -> route()
+			history.pushState({ dpFromLibrary: state.view === "library" }, "", hash);
+			route();
 		} else {
 			history.pushState(null, "", location.pathname + location.search);
 			route();
 		}
 	}
 
+	/**
+	 * The bar's back arrow: up to the library from a dance, or back to where you were from help.
+	 * Same as the browser's Back when we came from there.
+	 */
+	function goUp() {
+		const entry = history.state;
+		if ((entry?.dpFromLibrary || entry?.dpHelp) && !readHash().practise) history.back();
+		else go(null);
+	}
+
+	function openHelp() {
+		if (state.view === "help") return;
+		history.pushState({ dpHelp: true }, "", "#help");
+		route();
+	}
+
 	function replaceHash(id) {
-		history.replaceState(null, "", hashFor(id) || location.pathname + location.search);
+		const entry = id == null ? null : { dpFromLibrary: Boolean(history.state?.dpFromLibrary) };
+		history.replaceState(entry, "", hashFor(id) || location.pathname + location.search);
 	}
 
 	async function route() {
-		const { id, practise } = readHash();
+		const { id, practise, help } = readHash();
+		if (help) return showHelp();
 		if (id == null) return showLibrary();
+		if (state.view === "help" && state.dance?.id === id) {
+			setView("dance"); // back from help to the dance still loaded underneath
+			document.title = `${state.dance.name} · Dance Practice Player`;
+		}
 		if (state.view === "dance" && state.dance?.id === id) {
 			if (!practise && state.practising) closePractice();
 			else if (practise && !state.practising) replaceHash(id); // full screen needs a tap, so stay on setup
@@ -273,6 +305,32 @@ export function initDancePractice(root) {
 		dom.loading.hidden = view !== "loading";
 		dom.library.hidden = view !== "library";
 		dom.danceView.hidden = view !== "dance";
+		dom.helpView.hidden = view !== "help";
+		$$("[data-dance-only]").forEach((node) => (node.hidden = view !== "dance"));
+		$$("[data-help-only]").forEach((node) => (node.hidden = view !== "help"));
+		$$("[data-action=\"help\"]").forEach((node) => node.setAttribute("aria-pressed", String(view === "help")));
+		const backTo = view === "help" && state.dance ? state.dance.name : "your dances";
+		shell.setSubPage(view === "library" || view === "loading" ? null : { backLabel: backTo, onBack: goUp, onHome: () => go(null) });
+	}
+
+	/** On the help page: how much room your dances take on this device. */
+	async function showStorageUse() {
+		const size = await dancesSize();
+		dom.storageLine.textContent = size?.count ? `Your dances use ${formatBytes(size.bytes)} on this device.` : "";
+	}
+
+	function showHelp() {
+		if (state.practising) closePractice();
+		closeMenus();
+		if (!dom.rename.hidden) finishRename(true, { refocus: false });
+		if (state.dance) {
+			stopPlayback();
+			saveResume();
+		}
+		setView("help");
+		document.title = "How to use · Dance Practice Player";
+		window.scrollTo(0, 0);
+		showStorageUse();
 	}
 
 	// ---------- Library ----------
@@ -285,7 +343,7 @@ export function initDancePractice(root) {
 	}
 
 	async function showLibrary() {
-		if (state.view === "dance") leaveDance();
+		if (state.dance) leaveDance();
 		setView("library");
 		document.title = "Dance Practice Player";
 		await renderLibrary();
@@ -293,20 +351,24 @@ export function initDancePractice(root) {
 
 	async function renderLibrary() {
 		const dances = await allDances();
+		const ratios = await thumbRatios(dances);
 		state.libraryCleanup?.();
-		state.libraryCleanup = renderDanceList(dom.danceList, dances, icon);
+		state.libraryCleanup = renderDanceList(dom.danceList, dances, icon, ratios, dom.addCard);
 		dom.welcome.hidden = dances.length > 0;
 		dom.shelf.hidden = dances.length === 0;
 		dom.sampleExtra.hidden = dances.some((d) => d.sample);
-		const estimate = await storageEstimate();
-		dom.storageLine.textContent = estimate?.usage ? `Saved on this device · ${formatBytes(estimate.usage)} used` : "Saved on this device";
 	}
 
-	function leaveDance() {
+	/** Close the open dance. save: false when it's being deleted, so nothing writes it back. */
+	function leaveDance({ save = true } = {}) {
 		if (state.practising) closePractice();
 		closeMenus();
-		saveResume();
-		saveNow.flush();
+		if (save) {
+			saveResume();
+			saveNow.flush();
+		} else {
+			saveNow.cancel();
+		}
 		stopPlayback();
 		player.unload();
 		state.videoReady = false;
@@ -321,11 +383,12 @@ export function initDancePractice(root) {
 			const target = Math.min(1.5, (video.duration || 3) / 3);
 			video.currentTime = target;
 			await waitForEvent(video, "seeked", 3000);
-			const w = 240;
-			const h = Math.round((w * video.videoHeight) / video.videoWidth) || 135;
+			const scale = 480 / Math.max(video.videoWidth, video.videoHeight, 1);
+			const w = Math.round(video.videoWidth * scale) || 480;
+			const h = Math.round(video.videoHeight * scale) || 270;
 			const canvas = document.createElement("canvas");
 			canvas.width = w;
-			canvas.height = Math.min(h, 430);
+			canvas.height = h;
 			canvas.getContext("2d").drawImage(video, 0, 0, w, h);
 			const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.72));
 			video.currentTime = 0;
@@ -382,6 +445,7 @@ export function initDancePractice(root) {
 			duration,
 			sample,
 			thumb: await captureThumb(),
+			aspect: video.videoWidth && video.videoHeight ? Number((video.videoWidth / video.videoHeight).toFixed(4)) : null,
 			steps: stepList,
 			resume: null,
 			hasVideo: false,
@@ -467,6 +531,12 @@ export function initDancePractice(root) {
 		const ratio = video.videoWidth / video.videoHeight;
 		root.style.setProperty("--dp-ar", ratio.toFixed(4));
 		root.dataset.shape = ratio < 0.95 ? "portrait" : ratio > 1.05 ? "landscape" : "square";
+		// Remember it for the library card's shape (older dances learn it the first time they're opened).
+		const dance = state.dance;
+		if (dance && Math.abs((dance.aspect || 0) - ratio) > 0.01) {
+			dance.aspect = Number(ratio.toFixed(4));
+			scheduleSave();
+		}
 	}
 
 	async function openDance(id) {
@@ -1278,10 +1348,14 @@ export function initDancePractice(root) {
 	}
 
 	async function removeDance(id, name) {
+		// Close the dance first, without saving: leaving it later would save it
+		// (its resume point) and bring it back, minus its video.
+		const wasOpen = state.dance?.id === id;
+		if (wasOpen) leaveDance({ save: false });
 		state.memory.delete(id);
 		if (typeof id === "number") await deleteDance(id);
 		toast(`Deleted ${name}`);
-		if (state.dance?.id === id) go(null);
+		if (wasOpen) goUp();
 		else if (state.view === "library") renderLibrary();
 	}
 
@@ -1545,12 +1619,9 @@ export function initDancePractice(root) {
 		choose: () => chooseFile("add"),
 		relink: () => chooseFile("relink"),
 		sample: trySample,
-		library: () => go(null),
+		library: goUp,
+		help: () => (state.view === "help" ? goUp() : openHelp()),
 		"open-dance": (button) => go(cardId(button)),
-		"delete-card": (button) => {
-			const card = button.closest(".dp-dance-card");
-			confirmDelete(cardId(button), card.querySelector(".dp-dance-title")?.firstChild?.textContent || "this dance");
-		},
 		menu: (button) => toggleSetupPop(dom.menu, button),
 		practise: openPractice,
 		"exit-practice": exitPractice,
@@ -1662,8 +1733,8 @@ export function initDancePractice(root) {
 			speedPreset: (i) => applySpeed(SPEEDS[i]),
 			toggleHelp: () => {
 				if (state.practising) return;
-				dom.shortcuts.open = !dom.shortcuts.open;
-				if (dom.shortcuts.open) dom.shortcuts.scrollIntoView({ block: "nearest", behavior: "smooth" });
+				if (state.view === "help") goUp();
+				else openHelp();
 			},
 			escape: () => {
 				if (state.practising) {
@@ -1672,10 +1743,11 @@ export function initDancePractice(root) {
 					else exitPractice();
 					return;
 				}
+				if (state.view === "help") return goUp();
 				closeMenus();
 			},
 		},
-		hasVideo,
+		() => state.view === "dance" && hasVideo(),
 	);
 
 	// ---------- Start ----------

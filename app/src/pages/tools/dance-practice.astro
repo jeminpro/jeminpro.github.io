@@ -1,5 +1,5 @@
 ---
-import Layout from "../../layouts/BaseLayout.astro";
+import ToolLayout from "../../layouts/ToolLayout.astro";
 import { Icon } from "astro-icon/components";
 import "../../styles/dance-practice.css";
 
@@ -8,30 +8,59 @@ const speedMenu = [1, 0.75, 0.5, 0.25];
 
 // Icons used by parts of the page built in the browser, cloned from <template>s.
 const jsIcons = {
-	trash: "trash-can",
 	skip: "eye-slash",
 	warn: "triangle-exclamation",
 	video: "film",
 };
 ---
 
-<Layout
+<ToolLayout
 	title="Dance Practice Player"
 	description="Learn a dance step by step: split a video into steps, then loop each one slowed down and mirrored. Your videos stay on your device."
-	isMainLarge={true}
+	class="dp"
+	data-dp
+	data-view="loading"
 >
-	<div class="dp" data-dp data-view="loading">
+	<!-- Bar: the open dance's name, after "Tools / Dance Practice Player". Tap it to rename. -->
+	<li slot="trail" class="tb-crumb tb-crumb-sub" data-dance-only hidden>
+		<h1 class="dp-dance-name" id="dp-dance-name">
+			<button type="button" class="dp-name-btn" data-action="rename" aria-describedby="dp-rename-tip">
+				<span class="dp-name-head" data-dance-name></span><span class="dp-name-tail"><span data-dance-name-last></span><Icon name="fa6-solid:pen" class="dp-name-pen" aria-hidden="true" /></span>
+			</button>
+			<span id="dp-rename-tip" class="sr-only">Rename</span>
+			<input type="text" class="dp-name-input" maxlength="80" autocomplete="off" aria-label="Dance name" data-rename hidden />
+		</h1>
+	</li>
+
+	<li slot="trail" class="tb-crumb tb-crumb-sub" data-help-only hidden><span>How to use</span></li>
+
+	<!-- Bar, right side -->
+	<Fragment slot="actions">
+		<button type="button" class="tb-icon-btn" data-action="help" aria-pressed="false" aria-label="How to use (?)" title="How to use (?)">
+			<Icon name="bar/help" aria-hidden="true" />
+		</button>
+		<button type="button" class="dp-btn dp-btn-primary dp-practise-btn" data-action="practise" data-dance-only hidden aria-label="Practise" title="Practise">
+			<Icon name="fa6-solid:play" aria-hidden="true" /><span class="dp-practise-text">Practise</span>
+		</button>
+		<div class="dp-menu-anchor" data-dance-only hidden>
+			<button type="button" class="tb-icon-btn" data-action="menu" aria-expanded="false" aria-controls="dp-dance-menu" aria-label="More options" title="More options">
+				<Icon name="bar/more" aria-hidden="true" />
+			</button>
+			<div class="dp-pop dp-menu" id="dp-dance-menu" data-menu hidden>
+				<button type="button" class="dp-pop-item" data-action="export"><Icon name="fa6-solid:download" aria-hidden="true" /> Export steps</button>
+				<button type="button" class="dp-pop-item" data-action="import"><Icon name="fa6-solid:upload" aria-hidden="true" /> Import steps</button>
+				<button type="button" class="dp-pop-item is-danger" data-action="delete-dance"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> Delete dance</button>
+			</div>
+		</div>
+	</Fragment>
+
+	<div class="dp-body">
 		<input type="file" accept="video/*" class="sr-only" data-file-input tabindex="-1" aria-hidden="true" />
 		<input type="file" accept="application/json,.json" class="sr-only" data-json-input tabindex="-1" aria-hidden="true" />
 
 		<!-- ============ Library ============ -->
 		<section class="dp-library" data-library aria-labelledby="dp-title">
-			<header class="dp-intro">
-				<p class="dp-crumb"><a href="/tools">Tools</a></p>
-				<h1 id="dp-title">Dance Practice Player</h1>
-				<p class="dp-lede">Learn a dance step by step. Split a video into steps, then loop each one slowed down and mirrored until you've got it.</p>
-				<p class="dp-privacy"><Icon name="fa6-solid:lock" aria-hidden="true" /> Your videos stay on your device and aren't uploaded.</p>
-			</header>
+			<h1 id="dp-title" class="sr-only">Dance Practice Player</h1>
 
 			<div class="dp-welcome" data-welcome hidden>
 				<Icon name="fa6-solid:film" class="dp-welcome-icon" aria-hidden="true" />
@@ -49,15 +78,18 @@ const jsIcons = {
 			</div>
 
 			<div class="dp-shelf" data-shelf hidden>
-				<div class="dp-shelf-head">
-					<h2>Your dances</h2>
-					<button type="button" class="dp-btn dp-btn-primary" data-action="choose"><Icon name="fa6-solid:plus" aria-hidden="true" /> Add a dance</button>
-				</div>
-				<ul class="dp-dance-list" data-dance-list></ul>
+				<h2 class="sr-only">Your dances</h2>
+				<ul class="dp-dance-list" data-dance-list>
+					<li class="dp-add-card" data-add-card>
+						<button type="button" class="dp-add-open" data-action="choose">
+							<span class="dp-add-icon"><Icon name="fa6-solid:plus" aria-hidden="true" /></span>
+							<span class="dp-add-label">Add a dance</span>
+						</button>
+					</li>
+				</ul>
 				<button type="button" class="dp-btn dp-btn-ghost dp-sample-link" data-action="sample" data-sample-extra hidden>
 					<Icon name="fa6-solid:wand-magic-sparkles" aria-hidden="true" /> <span data-sample-label>Try a sample dance</span>
 				</button>
-				<p class="dp-storage" data-storage-line></p>
 			</div>
 
 			<p class="dp-alert" data-library-error role="alert" hidden></p>
@@ -66,34 +98,6 @@ const jsIcons = {
 
 		<!-- ============ One dance: the setup page ============ -->
 		<section class="dp-dance" data-dance-view aria-labelledby="dp-dance-name" hidden>
-			<div class="dp-topbar">
-				<button type="button" class="dp-btn dp-btn-ghost dp-back" data-action="library" aria-label="Your dances" title="Your dances">
-					<Icon name="fa6-solid:arrow-left" aria-hidden="true" /><span class="dp-back-text">Your dances</span>
-				</button>
-				<h1 class="dp-dance-name" id="dp-dance-name">
-					<button type="button" class="dp-name-btn" data-action="rename" aria-describedby="dp-rename-tip">
-						<span data-dance-name></span><span class="dp-name-tail"><span data-dance-name-last></span><Icon name="fa6-solid:pen" class="dp-name-pen" aria-hidden="true" /></span>
-					</button>
-					<span id="dp-rename-tip" class="sr-only">Rename</span>
-					<input type="text" class="dp-name-input" maxlength="80" autocomplete="off" aria-label="Dance name" data-rename hidden />
-				</h1>
-				<div class="dp-head-actions">
-					<button type="button" class="dp-btn dp-btn-primary dp-practise-btn" data-action="practise">
-						<Icon name="fa6-solid:play" aria-hidden="true" /> Practise
-					</button>
-					<div class="dp-menu-anchor">
-						<button type="button" class="dp-btn dp-btn-square" data-action="menu" aria-expanded="false" aria-controls="dp-dance-menu" aria-label="More options" title="More options">
-							<Icon name="fa6-solid:ellipsis-vertical" aria-hidden="true" />
-						</button>
-						<div class="dp-pop dp-menu" id="dp-dance-menu" data-menu hidden>
-							<button type="button" class="dp-pop-item" data-action="export"><Icon name="fa6-solid:download" aria-hidden="true" /> Export steps</button>
-							<button type="button" class="dp-pop-item" data-action="import"><Icon name="fa6-solid:upload" aria-hidden="true" /> Import steps</button>
-							<button type="button" class="dp-pop-item is-danger" data-action="delete-dance"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> Delete dance</button>
-						</div>
-					</div>
-				</div>
-			</div>
-
 			<div class="dp-relink" data-relink hidden>
 				<p><strong>This video isn't saved on this device.</strong> Your steps are. Choose the same video file again to carry on.</p>
 				<button type="button" class="dp-btn dp-btn-primary" data-action="relink"><Icon name="fa6-solid:folder-open" aria-hidden="true" /> Choose the video</button>
@@ -284,48 +288,71 @@ const jsIcons = {
 
 		<p class="dp-loading" data-loading>Loading…</p>
 
-		<section class="dp-help">
-			<details class="dp-card" data-how-to>
-				<summary><h2>How to use</h2></summary>
-				<ol class="dp-steps">
-					<li><strong>Add a dance.</strong> Choose a video, or try the sample. It's saved on this device and isn't uploaded.</li>
-					<li><strong>Split it into steps.</strong> Play the video, pause where a move ends and tap <em>Split</em>. Keep going to the end. To fix a step, put the playhead where it should start or end and tap <em>Trim start</em> or <em>Trim end</em>, or drag its marker on the timeline. <em>Join</em> puts a step back together with the one before it.</li>
-					<li><strong>Tidy up.</strong> Tap a step number to play it once. <em>Skip</em> leaves a part out when you practise (an intro, say), and <em>Note</em> adds a reminder to the step.</li>
-					<li><strong>Practise.</strong> Tap <em>Practise</em>. The video fills the screen and loops one step. Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down, mirror it or play all the steps.</li>
-					<li><strong>Finish.</strong> Tap <span aria-hidden="true">✕</span>, press <kbd>Esc</kbd> or go back to return to the steps.</li>
-				</ol>
-			</details>
+		<!-- ============ How to use: its own page (#help), opened from the ? in the bar ============ -->
+		<section class="dp-help" data-help-view aria-labelledby="dp-help-title" hidden>
+			<header class="dp-help-head">
+				<h1 id="dp-help-title">How to use</h1>
+				<p>Split a dance video into steps, then loop each one slowed down and mirrored until you've got it. Your videos stay on this device and are never uploaded.</p>
+				<p class="dp-storage" data-storage-line></p>
+			</header>
 
-			<details class="dp-card dp-shortcuts" data-shortcuts>
-				<summary><h2>Shortcuts</h2></summary>
-				<h3 class="dp-keys-title">Touch, in practice</h3>
-				<dl class="dp-keys">
-					<div><dt class="dp-gesture">Tap</dt><dd>Show / hide the controls</dd></div>
-					<div><dt class="dp-gesture">Swipe up</dt><dd>Next step</dd></div>
-					<div><dt class="dp-gesture">Swipe down</dt><dd>Previous step</dd></div>
-				</dl>
-				<h3 class="dp-keys-title">Mouse, in practice</h3>
-				<dl class="dp-keys">
-					<div><dt class="dp-gesture">Click</dt><dd>Play / pause</dd></div>
-					<div><dt class="dp-gesture">Move</dt><dd>Show the controls</dd></div>
-				</dl>
-				<h3 class="dp-keys-title">Keyboard</h3>
-				<dl class="dp-keys">
-					<div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div>
-					<div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 1s (<kbd>Shift</kbd> for 5s)</dd></div>
-					<div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd></div>
-					<div><dt><kbd>S</kbd> <kbd>T</kbd> <kbd>E</kbd> <kbd>J</kbd></dt><dd>Split, Trim start, Trim end, Join</dd></div>
-					<div><dt><kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo (<kbd>Shift</kbd> to redo)</dd></div>
-					<div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next step (practice)</dd></div>
-					<div><dt><kbd>P</kbd> <kbd>N</kbd></dt><dd>Previous / next step</dd></div>
-					<div><dt><kbd>A</kbd></dt><dd>Play all steps</dd></div>
-					<div><dt><kbd>M</kbd></dt><dd>Mirror on / off</dd></div>
-					<div><dt><kbd>U</kbd></dt><dd>Sound on / off</dd></div>
-					<div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Speed 0.25×, 0.5×, 0.75×, 1×</dd></div>
-					<div><dt><kbd>Esc</kbd></dt><dd>Leave practice</dd></div>
-					<div><dt><kbd>?</kbd></dt><dd>Show / hide this list</dd></div>
-				</dl>
-			</details>
+			<ol class="dp-guide">
+				<li>
+					<h2>Add a dance</h2>
+					<p>Choose a video from your phone or computer, or try the sample.</p>
+				</li>
+				<li>
+					<h2>Split it into steps</h2>
+					<p>Play the video, pause where a move ends and tap <em>Split</em>. Keep going to the end. To fix a step, put the playhead where it should start or end and tap <em>Trim start</em> or <em>Trim end</em>, or drag its marker on the timeline. <em>Join</em> puts a step back together with the one before it.</p>
+				</li>
+				<li>
+					<h2>Tidy up</h2>
+					<p>Tap a step number to play it once. <em>Skip</em> leaves a part out when you practise (an intro, say), and <em>Note</em> adds a reminder to the step.</p>
+				</li>
+				<li>
+					<h2>Practise</h2>
+					<p>Tap <em>Practise</em>. The video fills the screen and loops one step. Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down, mirror it or play all the steps.</p>
+				</li>
+				<li>
+					<h2>Finish</h2>
+					<p>Tap <span aria-hidden="true">✕</span>, press <kbd>Esc</kbd> or go back to return to the steps. Rename, export or delete a dance from its page.</p>
+				</li>
+			</ol>
+
+			<h2 class="dp-help-section">Shortcuts</h2>
+			<div class="dp-key-groups">
+				<div class="dp-key-group">
+					<h3 class="dp-keys-title">Touch, in practice</h3>
+					<dl class="dp-keys">
+						<div><dt class="dp-gesture">Tap</dt><dd>Show / hide the controls</dd></div>
+						<div><dt class="dp-gesture">Swipe up</dt><dd>Next step</dd></div>
+						<div><dt class="dp-gesture">Swipe down</dt><dd>Previous step</dd></div>
+					</dl>
+					<h3 class="dp-keys-title">Mouse, in practice</h3>
+					<dl class="dp-keys">
+						<div><dt class="dp-gesture">Click</dt><dd>Play / pause</dd></div>
+						<div><dt class="dp-gesture">Move</dt><dd>Show the controls</dd></div>
+					</dl>
+				</div>
+				<div class="dp-key-group">
+					<h3 class="dp-keys-title">Keyboard</h3>
+					<dl class="dp-keys">
+						<div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div>
+						<div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 1s (<kbd>Shift</kbd> for 5s)</dd></div>
+						<div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd></div>
+						<div><dt><kbd>S</kbd> <kbd>T</kbd> <kbd>E</kbd> <kbd>J</kbd></dt><dd>Split, Trim start, Trim end, Join</dd></div>
+						<div><dt><kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo (<kbd>Shift</kbd> to redo)</dd></div>
+						<div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next step (practice)</dd></div>
+						<div><dt><kbd>P</kbd> <kbd>N</kbd></dt><dd>Previous / next step</dd></div>
+						<div><dt><kbd>A</kbd></dt><dd>Play all steps</dd></div>
+						<div><dt><kbd>M</kbd></dt><dd>Mirror on / off</dd></div>
+						<div><dt><kbd>U</kbd></dt><dd>Sound on / off</dd></div>
+						<div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Speed 0.25×, 0.5×, 0.75×, 1×</dd></div>
+						<div><dt><kbd>Esc</kbd></dt><dd>Leave practice, or this page</dd></div>
+						<div><dt><kbd>?</kbd></dt><dd>Open / close this page</dd></div>
+					</dl>
+				</div>
+			</div>
 		</section>
 
 		<div class="dp-toasts" data-toasts aria-live="polite"></div>
@@ -338,7 +365,7 @@ const jsIcons = {
 			))
 		}
 	</div>
-</Layout>
+</ToolLayout>
 
 <script>
 	import { initDancePractice } from "../../scripts/dance/main.js";
