@@ -1,14 +1,8 @@
 ---
 import Layout from "../../layouts/BaseLayout.astro";
-import { getYamlToJsonData } from "../../utils/helper";
+import { getTools } from "../../utils/tools";
 
-interface Tool {
-	name: string;
-	path: string;
-	image: string;
-}
-
-const { tools } = getYamlToJsonData("./src/data/tools.yaml") as { tools: Tool[] };
+const tools = getTools();
 
 const art = import.meta.glob<{ src: string }>("../../assets/tools/*.{png,svg}", {
 	import: "default",

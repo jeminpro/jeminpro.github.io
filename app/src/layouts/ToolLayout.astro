@@ -10,10 +10,16 @@
 // - slot "actions": the tool's own buttons, on the right of the bar.
 // - Any other attributes (class, data-*) go on the element that wraps the bar
 //   and the page, so a tool's script can treat both as one root.
+// - A tool with `app` in src/data/tools.yaml can be installed as an app of its
+//   own: the page links its manifest, the bar gets an Install button, and
+//   scripts/tool-app.js registers its service worker so it opens offline.
+//   Opened as that app, the bar and footer drop their links to the rest of the
+//   site, which would leave the app.
 import BaseHead from "../components/BaseHead.astro";
 import LogoMark from "../components/Nav/LogoMark.astro";
 import { Icon } from "astro-icon/components";
 import { SITE_TITLE } from "../consts";
+import { findInstallableTool } from "../utils/tools";
 
 interface Props {
 	title: string;
@@ -25,16 +31,29 @@ interface Props {
 }
 
 const { title, description, tool = title, class: className, ...attrs } = Astro.props;
-const toolPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+// With the trailing slash: an installed tool's app covers /tools/x/ and not /tools/x.
+const toolPath = Astro.url.pathname.replace(/\/?$/, "/");
 const hasActions = Astro.slots.has("actions");
+const app = findInstallableTool(Astro.url.pathname);
 ---
 
 <html lang="en">
 	<head>
 		<BaseHead title={title} description={description} />
+		{
+			app && (
+				<>
+					<link rel="manifest" href={`${app.scope}manifest.webmanifest`} />
+					<meta name="theme-color" content="#fdfcfb" />
+					<link rel="apple-touch-icon" href={`${app.scope}app/apple-touch-icon.png`} />
+					<meta name="apple-mobile-web-app-title" content={app.app.short_name} />
+					<meta name="mobile-web-app-capable" content="yes" />
+				</>
+			)
+		}
 	</head>
 
-	<body class="tool-page">
+	<body class="tool-page" data-app-scope={app?.scope}>
 		<div class:list={["tool-shell", className]} data-tool-shell {...attrs}>
 			<header class="tool-bar">
 				<div class="tool-bar-inner">
@@ -58,6 +77,13 @@ const hasActions = Astro.slots.has("actions");
 					<div class="tb-actions">
 						<slot name="actions" />
 						{hasActions && <span class="tb-rule" aria-hidden="true" />}
+						{
+							app && (
+								<button class="tb-icon-btn tb-install" type="button" data-app-install hidden aria-label="Install as an app" title="Install as an app">
+									<Icon name="bar/install" aria-hidden="true" />
+								</button>
+							)
+						}
 						<button class="tb-icon-btn tb-theme" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
 							<Icon name="bar/moon" class="icon-moon" aria-hidden="true" />
 							<Icon name="bar/sun" class="icon-sun" aria-hidden="true" />
@@ -81,9 +107,26 @@ const hasActions = Astro.slots.has("actions");
 			</footer>
 		</div>
 
+		{
+			app && (
+				<>
+					<div class="tool-app-howto" popover data-app-howto>
+						<p class="tool-app-howto-title">Install {app.app.short_name}</p>
+						<p>Tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>. It opens like an app and works offline.</p>
+					</div>
+					<div class="tool-app-update" role="status" data-app-update hidden>
+						<span>A new version is ready.</span>
+						<button type="button" data-app-reload>Reload</button>
+					</div>
+				</>
+			)
+		}
+
 		<script>
 			import { bindThemeToggles } from "../scripts/theme-toggle.js";
+			import { initToolApp } from "../scripts/tool-app.js";
 			bindThemeToggles();
+			initToolApp();
 		</script>
 	</body>
 </html>
@@ -459,5 +502,110 @@ const hasActions = Astro.slots.has("actions");
 		content: "·";
 		margin-right: 0.9rem;
 		color: var(--text-faint);
+	}
+
+	/* ---------- Installable tools (see scripts/tool-app.js) ---------- */
+
+	/* iPhone and iPad: how to add the tool to the Home Screen, under the bar. */
+	.tool-app-howto {
+		position: fixed;
+		inset: auto;
+		top: calc(3.5rem + 0.5rem);
+		right: 0.75rem;
+		width: min(20rem, calc(100vw - 1.5rem));
+		margin: 0;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md, 0.9rem);
+		background: var(--bg-elevated);
+		color: var(--text);
+		box-shadow: var(--shadow-md);
+		font-size: 0.92rem;
+		line-height: 1.45;
+	}
+
+	.tool-app-howto p {
+		margin: 0;
+	}
+
+	.tool-app-howto-title {
+		margin-bottom: 0.3rem !important;
+		font-family: var(--font-display);
+		font-weight: 600;
+	}
+
+	/* A new version is downloaded: offer the reload that switches to it. */
+	.tool-app-update {
+		position: fixed;
+		left: 50%;
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		z-index: 1000;
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		max-width: calc(100vw - 2rem);
+		padding: 0.55rem 0.6rem 0.55rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--bg-elevated);
+		color: var(--text);
+		box-shadow: var(--shadow-md);
+		font-size: 0.92rem;
+		transform: translateX(-50%);
+	}
+
+	.tool-app-update[hidden] {
+		display: none;
+	}
+
+	.tool-app-update button {
+		padding: 0.35rem 0.9rem;
+		border: 0;
+		border-radius: 999px;
+		background: var(--brand);
+		color: var(--brand-contrast);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.tool-app-update button:hover {
+		background: var(--brand-hover);
+	}
+
+	/* Opened as an installed app: links to the rest of the site would leave the
+	   app, so the bar keeps only the tool (and the back arrow inside it), and
+	   the footer only the phone's theme switch. */
+	@media (display-mode: standalone) {
+		.tb-crumb-home,
+		.tb-crumb-tools,
+		.tool-shell:not(.has-subpage) .tb-back,
+		.tool-foot > :not(.tool-foot-theme) {
+			display: none !important;
+		}
+
+		.tool-shell:not(.has-subpage) .tb-trail {
+			padding-left: 0.5rem;
+		}
+
+		.tb-crumb-tool::before {
+			content: none !important;
+		}
+	}
+
+	@media (display-mode: standalone) and (max-width: 749px) {
+		.tb-trail ol {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.tb-crumb {
+			grid-column: 1;
+		}
+	}
+
+	@media (display-mode: standalone) and (min-width: 480px) {
+		.tool-foot {
+			display: none;
+		}
 	}
 </style>

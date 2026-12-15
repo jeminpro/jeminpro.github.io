@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import expressiveCode from "astro-expressive-code";
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
 import icon from 'astro-icon';
+import toolApps from './src/integrations/tool-apps';
 
 // https://astro.build/config
 export default defineConfig({
@@ -21,6 +22,8 @@ export default defineConfig({
     defaultProps: {
       showLineNumbers: false    }
   }), 
-  mdx(), sitemap(), icon()]
+  mdx(), sitemap(), icon(),
+  // Writes the service worker of each installable tool (src/data/tools.yaml).
+  toolApps()]
 });
 

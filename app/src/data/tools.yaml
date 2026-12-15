@@ -1,7 +1,15 @@
 # Tools listed on /tools. Add an entry here to show a new tool card.
+# path: the tool's page, ending in "/" (a tool's installable app is scoped to
+#   that folder, and /tools/x does not count as inside /tools/x/).
 # image: file name (without extension) of a black-on-transparent PNG or SVG in
-# src/assets/tools/. It is drawn in the theme's text colour, so it works in dark mode.
+#   src/assets/tools/. It is drawn in the theme's text colour, so it works in dark mode.
+# app (optional): makes the tool installable as an app of its own that works
+#   offline. short_name is the name under the app's icon; color is the icon's
+#   background. The page must use layouts/ToolLayout.astro.
 tools:
   - name: Dance Practice Player
-    path: /tools/dance-practice
+    path: /tools/dance-practice/
     image: dance-practice
+    app:
+      short_name: Dance Practice
+      color: "#d35244"
