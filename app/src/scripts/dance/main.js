@@ -954,15 +954,18 @@ export function initDanceRehearsal(root) {
 		saveResume();
 	}
 
-	/** Leave practice through history when we added an entry, so Back and ✕ end up in the same place. */
+	/**
+	 * Leave practice at once, then drop its history entry when we added one, so Back
+	 * and ✕ end up in the same place. Closing first matters: Esc in full screen can
+	 * call this twice (the key, then leaving full screen), and waiting for popstate
+	 * let the second call go back a second time while the loop kept playing.
+	 */
 	function exitPractice() {
 		if (!state.practising) return;
-		if (readHash().practise && history.state?.drPractice) {
-			history.back(); // popstate -> route() -> closePractice()
-		} else {
-			closePractice();
-			replaceHash(state.dance?.id);
-		}
+		const addedEntry = readHash().practise && history.state?.drPractice;
+		closePractice();
+		if (addedEntry) history.back(); // popstate -> route(), which finds nothing left to close
+		else replaceHash(state.dance?.id);
 	}
 
 	function closePractice() {
