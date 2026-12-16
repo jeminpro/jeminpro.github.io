@@ -1,11 +1,11 @@
 {
-  "_comment": "Sample for /tools/dance-practice, in the same format as Export steps. A dance can have several versions (separate step lists for the same video); each step only has its end time in seconds. Each step starts where the previous one ends, and the last step always runs to the end of the video.",
-  "app": "jeminpro-dance-practice",
+  "_comment": "Sample for /tools/dance-rehearsal, in the same format as Export steps. A dance can have several versions (separate step lists for the same video); each step only has its end time in seconds. Each step starts where the previous one ends, and the last step always runs to the end of the video.",
+  "app": "jeminpro-dance-rehearsal",
   "version": 2,
   "dance": {
     "name": "Sample dance"
   },
-  "video": "/tools/dance-practice/sample-dance.mp4",
+  "video": "/tools/dance-rehearsal/sample-dance.mp4",
   "versions": [
     {
       "steps": [

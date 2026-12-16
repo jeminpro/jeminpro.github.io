@@ -23,9 +23,9 @@ export function createPracticeChrome(wrap, video, hooks) {
 	let scrubbing = false;
 
 	const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-	const pops = () => [...wrap.querySelectorAll(".dp-pop")];
+	const pops = () => [...wrap.querySelectorAll(".dr-pop")];
 	const anyPopOpen = () => pops().some((pop) => !pop.hidden);
-	const isControl = (target) => target instanceof Element && Boolean(target.closest("button, input, .dp-pop, .dp-pui-note"));
+	const isControl = (target) => target instanceof Element && Boolean(target.closest("button, input, .dr-pop, .dr-pui-note"));
 
 	// ---------- Layout: controls go where the black bars are ----------
 
@@ -125,7 +125,7 @@ export function createPracticeChrome(wrap, video, hooks) {
 		if (active) return;
 		active = true;
 		wrap.classList.add("is-practice");
-		document.body.classList.add("dp-practice-lock");
+		document.body.classList.add("dr-practice-lock");
 		wrap.setAttribute("role", "dialog");
 		wrap.setAttribute("aria-label", "Practice");
 		layout();
@@ -154,7 +154,7 @@ export function createPracticeChrome(wrap, video, hooks) {
 		wrap.removeAttribute("role");
 		wrap.removeAttribute("aria-label");
 		delete wrap.dataset.layout;
-		document.body.classList.remove("dp-practice-lock");
+		document.body.classList.remove("dr-practice-lock");
 		releaseScreen();
 		const wasFullscreen = wentFullscreen;
 		wentFullscreen = false;

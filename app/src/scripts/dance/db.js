@@ -5,12 +5,12 @@
 //   localStorage       : player preferences
 // Every call is wrapped so the tool still works when storage is blocked.
 
-const DB_NAME = "jeminpro-dance-practice";
+const DB_NAME = "jeminpro-dance-rehearsal";
 // Beta: a new version starts from an empty database (no migrations).
 const DB_VERSION = 5;
 const DANCES = "dances";
 const MEDIA = "media";
-const PREFS_KEY = "dancePractice.prefs";
+const PREFS_KEY = "danceRehearsal.prefs";
 
 let dbPromise = null;
 

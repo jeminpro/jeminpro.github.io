@@ -40,7 +40,7 @@ function replaceKeepingFocus(container, nodes) {
 	if (key) container.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
 
-export const stepColor = (index, step) => (step.skip ? "var(--dp-skip)" : STEP_COLORS[index % STEP_COLORS.length]);
+export const stepColor = (index, step) => (step.skip ? "var(--dr-skip)" : STEP_COLORS[index % STEP_COLORS.length]);
 
 // ---------- Timeline ----------
 
@@ -50,14 +50,14 @@ export function renderSegments(container, { steps, duration, current, range }) {
 	const pct = (t) => (Math.max(0, Math.min(duration, t)) / duration) * 100;
 	const nodes = steps.map((step, i) =>
 		el("div", {
-			class: `dp-seg${i === current || (range && i >= range.from && i <= range.to) ? " is-current" : ""}${step.skip ? " is-skip" : ""}${i === steps.length - 1 ? " is-last" : ""}`,
+			class: `dr-seg${i === current || (range && i >= range.from && i <= range.to) ? " is-current" : ""}${step.skip ? " is-skip" : ""}${i === steps.length - 1 ? " is-last" : ""}`,
 			style: { left: `${pct(step.start)}%`, width: `${pct(step.end) - pct(step.start)}%`, "--step-color": stepColor(i, step) },
 		}),
 	);
 	if (range) {
 		const start = steps[range.from]?.start ?? 0;
 		const end = steps[range.to]?.end ?? duration;
-		nodes.push(el("div", { class: "dp-seg-range", style: { left: `${pct(start)}%`, width: `${pct(end) - pct(start)}%` } }));
+		nodes.push(el("div", { class: "dr-seg-range", style: { left: `${pct(start)}%`, width: `${pct(end) - pct(start)}%` } }));
 	}
 	container.replaceChildren(...nodes);
 }
@@ -71,13 +71,13 @@ export function renderCuts(container, { steps, duration, selected = [], label })
 			"button",
 			{
 				type: "button",
-				class: `dp-cut${isSelected(i) ? " is-selected" : ""}`,
+				class: `dr-cut${isSelected(i) ? " is-selected" : ""}`,
 				style: { left: `${(step.start / duration) * 100}%` },
 				dataset: { cut: String(i), fk: `cut:${i}` },
 				"aria-label": `End of ${label(i)}, at ${formatTime(step.start)}. Drag, or use the arrow keys, to move it.`,
 				"aria-pressed": isSelected(i) ? "true" : "false",
 			},
-			el("span", { class: "dp-cut-line", "aria-hidden": "true" }),
+			el("span", { class: "dr-cut-line", "aria-hidden": "true" }),
 		),
 	);
 	replaceKeepingFocus(container, nodes);
@@ -99,7 +99,7 @@ export function renderChips(container, { steps, selected, inRange = () => false,
 				"button",
 				{
 					type: "button",
-					class: `dp-chip${step.skip ? " is-skip" : ""}${isSelected ? " is-selected" : ""}${inRange(i) ? " is-range" : ""}${step.notes.trim() ? " has-note" : ""}`,
+					class: `dr-chip${step.skip ? " is-skip" : ""}${isSelected ? " is-selected" : ""}${inRange(i) ? " is-range" : ""}${step.notes.trim() ? " has-note" : ""}`,
 					dataset: { action, index: String(i), fk: `${action}:${i}` },
 					style: { "--step-color": stepColor(i, step) },
 					"aria-label": label(i) + (step.notes.trim() ? ", has a note" : ""),
@@ -169,30 +169,30 @@ export function renderDanceList(list, dances, icon, ratios = new Map(), lead = n
 			urls.push(url);
 			// The frame is shown whole; a blurred copy fills the rest of the box,
 			// so tall and wide videos both look right.
-			backdrop = { "--dp-thumb": `url("${url}")` };
-			thumb = el("img", { src: url, alt: "", class: "dp-thumb-img", loading: "lazy" });
+			backdrop = { "--dr-thumb": `url("${url}")` };
+			thumb = el("img", { src: url, alt: "", class: "dr-thumb-img", loading: "lazy" });
 		} else {
 			thumb = icon("video");
 		}
 		const shape = shapeFor(ratios.get(dance.id));
 		return el(
 			"li",
-			{ class: `dp-dance-card is-${shape}`, dataset: { id: String(dance.id) }, style: { "--dp-card-ar": SHAPES[shape].toFixed(4) } },
+			{ class: `dr-dance-card is-${shape}`, dataset: { id: String(dance.id) }, style: { "--dr-card-ar": SHAPES[shape].toFixed(4) } },
 			el(
 				"button",
-				{ type: "button", class: "dp-dance-open", dataset: { action: "open-dance" }, "aria-label": `Open ${dance.name}` },
+				{ type: "button", class: "dr-dance-open", dataset: { action: "open-dance" }, "aria-label": `Open ${dance.name}` },
 				el(
 					"span",
-					{ class: `dp-thumb${backdrop ? " has-img" : ""}`, style: backdrop },
+					{ class: `dr-thumb${backdrop ? " has-img" : ""}`, style: backdrop },
 					thumb,
-					dance.sample ? el("span", { class: "dp-badge" }, "Sample") : null,
+					dance.sample ? el("span", { class: "dr-badge" }, "Sample") : null,
 					// The name sits on the picture, so every tile lines up whatever its length.
 					el(
 						"span",
-						{ class: "dp-dance-text" },
-						el("span", { class: "dp-dance-title" }, dance.name),
-						dance.versions?.length > 1 ? el("span", { class: "dp-dance-meta" }, `${dance.versions.length} versions`) : null,
-						dance.hasVideo === false ? el("span", { class: "dp-dance-warn" }, icon("warn"), " Video not saved") : null,
+						{ class: "dr-dance-text" },
+						el("span", { class: "dr-dance-title" }, dance.name),
+						dance.versions?.length > 1 ? el("span", { class: "dr-dance-meta" }, `${dance.versions.length} versions`) : null,
+						dance.hasVideo === false ? el("span", { class: "dr-dance-warn" }, icon("warn"), " Video not saved") : null,
 					),
 				),
 			),
@@ -206,7 +206,7 @@ export function renderDanceList(list, dances, icon, ratios = new Map(), lead = n
 
 export function createToaster(container) {
 	return function toast(message, { actionLabel, onAction, onExpire, timeout = 4500, error = false } = {}) {
-		const item = el("div", { class: `dp-toast${error ? " is-error" : ""}`, role: error ? "alert" : "status" }, el("span", {}, message));
+		const item = el("div", { class: `dr-toast${error ? " is-error" : ""}`, role: error ? "alert" : "status" }, el("span", {}, message));
 		let timer = 0;
 		let acted = false;
 		const dismiss = () => {
@@ -214,7 +214,7 @@ export function createToaster(container) {
 			item.remove();
 		};
 		if (actionLabel) {
-			const button = el("button", { type: "button", class: "dp-btn dp-btn-small" }, actionLabel);
+			const button = el("button", { type: "button", class: "dr-btn dr-btn-small" }, actionLabel);
 			button.addEventListener("click", () => {
 				acted = true;
 				dismiss();

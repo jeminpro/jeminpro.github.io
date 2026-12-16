@@ -25,7 +25,7 @@ export interface Tool {
 export interface InstallableTool extends Tool {
 	app: ToolApp;
 	slug: string;
-	/** The app's scope and start URL, e.g. /tools/dance-practice/. */
+	/** The app's scope and start URL, e.g. /tools/dance-rehearsal/. */
 	scope: string;
 }
 
@@ -45,7 +45,7 @@ export function getTools(): Tool[] {
 	return tools;
 }
 
-/** The last part of the tool's path: /tools/dance-practice/ gives dance-practice. */
+/** The last part of the tool's path: /tools/dance-rehearsal/ gives dance-rehearsal. */
 export function toolSlug(tool: Tool) {
 	return tool.path.split("/").filter(Boolean).pop() ?? "";
 }

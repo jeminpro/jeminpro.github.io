@@ -7,7 +7,7 @@
 import { roundTime } from "./util.js";
 
 export const MIN_STEP = 0.2;
-export const EXPORT_APP = "jeminpro-dance-practice";
+export const EXPORT_APP = "jeminpro-dance-rehearsal";
 export const EXPORT_VERSION = 2;
 /** A dance can hold several versions (separate step lists for the same video), up to this many. */
 export const MAX_VERSIONS = 9;

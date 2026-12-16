@@ -7,9 +7,9 @@
 #   offline. short_name is the name under the app's icon; color is the icon's
 #   background. The page must use layouts/ToolLayout.astro.
 tools:
-  - name: Dance Practice Player
-    path: /tools/dance-practice/
-    image: dance-practice
+  - name: Dance Rehearsal
+    path: /tools/dance-rehearsal/
+    image: dance-rehearsal
     app:
-      short_name: Dance Practice
+      short_name: Rehearsal
       color: "#d35244"

@@ -1,4 +1,4 @@
-// Dance Practice Player: a library of saved dances, a setup page for splitting
+// Dance Rehearsal: a library of saved dances, a setup page for splitting
 // a video into steps, and a full-screen practice mode.
 // Routes: (no hash) = library, #dance=<n> = a dance's setup page,
 // #dance=<n>&practise = practice (added to history, so Back leaves practice),
@@ -33,7 +33,7 @@ import { toolShell } from "../tool-shell.js";
 import { clamp, debounce, formatLength, formatTime, waitForEvent } from "./util.js";
 
 const SPEEDS = [0.25, 0.5, 0.75, 1];
-const SAMPLE_JSON = "/tools/dance-practice/sample-dance.json";
+const SAMPLE_JSON = "/tools/dance-rehearsal/sample-dance.json";
 const UNSUPPORTED = "This video format isn't supported by your browser. Try an MP4 (H.264) file.";
 const DEFAULT_PREFS = { speed: 1, mirror: true, muted: false };
 
@@ -76,7 +76,7 @@ export function prettyName(fileName) {
 /** Dance ids are numbers from IndexedDB, or "m1", "m2"… for dances that couldn't be saved. */
 const parseId = (raw) => (raw == null || raw === "" ? null : /^\d+$/.test(raw) ? Number(raw) : String(raw));
 
-export function initDancePractice(root) {
+export function initDanceRehearsal(root) {
 	if (!root) return;
 
 	const $ = (selector) => root.querySelector(selector);
@@ -108,7 +108,7 @@ export function initDancePractice(root) {
 		video: $("[data-video]"),
 		playError: $("[data-play-error]"),
 		// Setup panel
-		editBar: $(".dp-edit-bar"),
+		editBar: $(".dr-edit-bar"),
 		undo: $('[data-action="undo"]'),
 		redo: $('[data-action="redo"]'),
 		trimStart: $('[data-action="trim-start"]'),
@@ -140,8 +140,8 @@ export function initDancePractice(root) {
 		pSpeedPop: $("[data-p-speed]"),
 		stepPop: $("[data-step-pop]"),
 		pChips: $("[data-p-chips]"),
-		playAllBtn: $('.dp-pui [data-action="play-all"]'),
-		noteBtn: $('.dp-pui [data-action="note"]'),
+		playAllBtn: $('.dr-pui [data-action="play-all"]'),
+		noteBtn: $('.dr-pui [data-action="note"]'),
 		// Versions (the bar button shows once a dance has two)
 		versionAnchor: $("[data-version-anchor]"),
 		versionBtn: $('[data-action="version-menu"]'),
@@ -263,7 +263,7 @@ export function initDancePractice(root) {
 		if (location.hash === hash || (!hash && !location.hash)) {
 			route();
 		} else if (hash) {
-			history.pushState({ dpFromLibrary: state.view === "library" }, "", hash);
+			history.pushState({ drFromLibrary: state.view === "library" }, "", hash);
 			route();
 		} else {
 			history.pushState(null, "", location.pathname + location.search);
@@ -277,18 +277,18 @@ export function initDancePractice(root) {
 	 */
 	function goUp() {
 		const entry = history.state;
-		if ((entry?.dpFromLibrary || entry?.dpHelp) && !readHash().practise) history.back();
+		if ((entry?.drFromLibrary || entry?.drHelp) && !readHash().practise) history.back();
 		else go(null);
 	}
 
 	function openHelp() {
 		if (state.view === "help") return;
-		history.pushState({ dpHelp: true }, "", "#help");
+		history.pushState({ drHelp: true }, "", "#help");
 		route();
 	}
 
 	function replaceHash(id) {
-		const entry = id == null ? null : { dpFromLibrary: Boolean(history.state?.dpFromLibrary) };
+		const entry = id == null ? null : { drFromLibrary: Boolean(history.state?.drFromLibrary) };
 		history.replaceState(entry, "", hashFor(id) || location.pathname + location.search);
 	}
 
@@ -298,7 +298,7 @@ export function initDancePractice(root) {
 		if (id == null) return showLibrary();
 		if (state.view === "help" && state.dance?.id === id) {
 			setView("dance"); // back from help to the dance still loaded underneath
-			document.title = `${state.dance.name} · Dance Practice Player`;
+			document.title = `${state.dance.name} · Dance Rehearsal`;
 		}
 		if (state.view === "dance" && state.dance?.id === id) {
 			if (!practise && state.practising) closePractice();
@@ -338,7 +338,7 @@ export function initDancePractice(root) {
 			saveResume();
 		}
 		setView("help");
-		document.title = "How to use · Dance Practice Player";
+		document.title = "How to use · Dance Rehearsal";
 		window.scrollTo(0, 0);
 		showStorageUse();
 	}
@@ -355,7 +355,7 @@ export function initDancePractice(root) {
 	async function showLibrary() {
 		if (state.dance) leaveDance();
 		setView("library");
-		document.title = "Dance Practice Player";
+		document.title = "Dance Rehearsal";
 		await renderLibrary();
 	}
 
@@ -542,7 +542,7 @@ export function initDancePractice(root) {
 	function applyVideoShape() {
 		if (!video.videoWidth || !video.videoHeight) return;
 		const ratio = video.videoWidth / video.videoHeight;
-		root.style.setProperty("--dp-ar", ratio.toFixed(4));
+		root.style.setProperty("--dr-ar", ratio.toFixed(4));
 		root.dataset.shape = ratio < 0.95 ? "portrait" : ratio > 1.05 ? "landscape" : "square";
 		// Remember it for the library card's shape (older dances learn it the first time they're opened).
 		const dance = state.dance;
@@ -575,7 +575,7 @@ export function initDancePractice(root) {
 		state.redoStack = [];
 		state.noteOpenFor = -1;
 		setView("dance");
-		document.title = `${dance.name} · Dance Practice Player`;
+		document.title = `${dance.name} · Dance Rehearsal`;
 		showDanceName(dance.name);
 		dom.rename.value = dance.name;
 		dom.rename.hidden = true;
@@ -731,7 +731,7 @@ export function initDancePractice(root) {
 		return [
 			[dom.menu, dom.menuBtn],
 			[dom.versionMenu, dom.versionBtn],
-			[dom.setupSpeedPop, $('.dp-panel [data-action="speed-menu"]')],
+			[dom.setupSpeedPop, $('.dr-panel [data-action="speed-menu"]')],
 		];
 	}
 
@@ -782,15 +782,15 @@ export function initDancePractice(root) {
 		const items = dance.versions.map((_, i) => {
 			const button = document.createElement("button");
 			button.type = "button";
-			button.className = "dp-pop-item dp-version-item";
+			button.className = "dr-pop-item dr-version-item";
 			button.dataset.action = "pick-version";
 			button.dataset.version = String(i);
 			button.setAttribute("aria-pressed", String(i === dance.version));
 			const name = document.createElement("span");
-			name.className = "dp-version-name";
+			name.className = "dr-version-name";
 			name.textContent = `Version ${i + 1}`;
 			const meta = document.createElement("span");
-			meta.className = "dp-version-meta";
+			meta.className = "dr-version-meta";
 			meta.textContent = plural(practisedCount(i), "step");
 			button.append(icon("check"), name, meta);
 			return button;
@@ -946,7 +946,7 @@ export function initDancePractice(root) {
 		state.current = nearestPractised(currentIndex(), 1);
 		root.classList.add("is-practising");
 		chrome.enter(); // full screen must be asked for inside the tap
-		history.pushState({ dpPractice: true }, "", hashFor(state.dance.id, true));
+		history.pushState({ drPractice: true }, "", hashFor(state.dance.id, true));
 		renderPractice();
 		startLoop(); // practice opens playing
 		saveResume();
@@ -955,7 +955,7 @@ export function initDancePractice(root) {
 	/** Leave practice through history when we added an entry, so Back and ✕ end up in the same place. */
 	function exitPractice() {
 		if (!state.practising) return;
-		if (readHash().practise && history.state?.dpPractice) {
+		if (readHash().practise && history.state?.drPractice) {
 			history.back(); // popstate -> route() -> closePractice()
 		} else {
 			closePractice();
@@ -1287,7 +1287,7 @@ export function initDancePractice(root) {
 		const pct = (x) => `${(clamp(x, 0, d) / d) * 100}%`;
 		const nodes = (info.regions || []).map((r) => {
 			const node = document.createElement("div");
-			node.className = `dp-preview-region${r.color ? "" : " is-new"}`;
+			node.className = `dr-preview-region${r.color ? "" : " is-new"}`;
 			node.style.left = pct(r.from);
 			node.style.width = `${((clamp(r.to, 0, d) - clamp(r.from, 0, d)) / d) * 100}%`;
 			if (r.color) node.style.setProperty("--preview-color", r.color);
@@ -1295,13 +1295,13 @@ export function initDancePractice(root) {
 		});
 		if (info.line !== undefined) {
 			const line = document.createElement("div");
-			line.className = "dp-preview-line";
+			line.className = "dr-preview-line";
 			line.style.left = pct(info.line);
 			nodes.push(line);
 		}
 		dom.seekPreview.replaceChildren(...nodes);
 		// Fade the marker that would move or go away.
-		dom.cuts.querySelectorAll(".dp-cut").forEach((cut) => cut.classList.toggle("is-going", Number(cut.dataset.cut) === info.fade));
+		dom.cuts.querySelectorAll(".dr-cut").forEach((cut) => cut.classList.toggle("is-going", Number(cut.dataset.cut) === info.fade));
 		state.editPreview = true;
 		dom.nowStep.textContent = info.text;
 		dom.nowStep.classList.add("is-preview");
@@ -1367,7 +1367,7 @@ export function initDancePractice(root) {
 		// Highlight the current step's start and end markers (what Trim start / Trim end move).
 		renderCuts(dom.cuts, { steps: list, duration: store.duration, selected: [cur - 1, cur], label });
 		renderChips(dom.chips, { steps: list, selected: cur, number, label }, icon);
-		dom.seekSegments.querySelectorAll(".dp-seg").forEach((seg, i) => seg.classList.toggle("is-current", i === cur));
+		dom.seekSegments.querySelectorAll(".dr-seg").forEach((seg, i) => seg.classList.toggle("is-current", i === cur));
 		dom.trimStart.disabled = cur === 0;
 		dom.trimEnd.disabled = cur === list.length - 1;
 		dom.join.disabled = list.length < 2;
@@ -1581,14 +1581,14 @@ export function initDancePractice(root) {
 	video.addEventListener("loadedmetadata", applyVideoShape);
 	video.addEventListener("play", () => {
 		root.classList.add("is-playing");
-		$$(".dp-play-toggle").forEach((b) => b.setAttribute("aria-label", "Pause (Space)"));
+		$$(".dr-play-toggle").forEach((b) => b.setAttribute("aria-label", "Pause (Space)"));
 		dom.playError.hidden = true;
 		if (!uiFrame) uiFrame = requestAnimationFrame(uiLoop);
 		renderStatus();
 	});
 	video.addEventListener("pause", () => {
 		root.classList.remove("is-playing");
-		$$(".dp-play-toggle").forEach((b) => b.setAttribute("aria-label", "Play (Space)"));
+		$$(".dr-play-toggle").forEach((b) => b.setAttribute("aria-label", "Play (Space)"));
 		updateTime();
 		renderStatus();
 		saveResume();
@@ -1647,7 +1647,7 @@ export function initDancePractice(root) {
 	};
 
 	dom.cuts.addEventListener("pointerdown", (event) => {
-		const handle = event.target.closest(".dp-cut");
+		const handle = event.target.closest(".dr-cut");
 		if (!handle) return;
 		event.preventDefault();
 		handle.setPointerCapture(event.pointerId);
@@ -1677,7 +1677,7 @@ export function initDancePractice(root) {
 	dom.cuts.addEventListener("pointerup", endDrag);
 	dom.cuts.addEventListener("pointercancel", endDrag);
 	dom.cuts.addEventListener("keydown", (event) => {
-		const handle = event.target.closest(".dp-cut");
+		const handle = event.target.closest(".dr-cut");
 		if (!handle) return;
 		const i = Number(handle.dataset.cut);
 		if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -1698,15 +1698,15 @@ export function initDancePractice(root) {
 
 	dom.editBar.addEventListener("pointerover", (event) => {
 		if (event.pointerType !== "mouse") return; // phones have no hover
-		const button = event.target.closest(".dp-tool[data-action]");
+		const button = event.target.closest(".dr-tool[data-action]");
 		if (button && !button.disabled) showEditPreview(button.dataset.action);
 	});
 	dom.editBar.addEventListener("pointerout", (event) => {
-		const button = event.target.closest(".dp-tool");
+		const button = event.target.closest(".dr-tool");
 		if (button && !button.contains(event.relatedTarget)) hideEditPreview();
 	});
 	dom.editBar.addEventListener("focusin", (event) => {
-		const button = event.target.closest(".dp-tool[data-action]");
+		const button = event.target.closest(".dr-tool[data-action]");
 		if (button?.matches(":focus-visible")) showEditPreview(button.dataset.action);
 	});
 	dom.editBar.addEventListener("focusout", hideEditPreview);
@@ -1808,7 +1808,7 @@ export function initDancePractice(root) {
 		if (save && state.dance && name && name !== state.dance.name) {
 			state.dance.name = name;
 			showDanceName(name);
-			document.title = `${name} · Dance Practice Player`;
+			document.title = `${name} · Dance Rehearsal`;
 			scheduleSave();
 			toast("Renamed", { timeout: 1500 });
 		}
@@ -1830,7 +1830,7 @@ export function initDancePractice(root) {
 
 	// ---------- Events: buttons ----------
 
-	const cardId = (button) => parseId(button.closest(".dp-dance-card").dataset.id);
+	const cardId = (button) => parseId(button.closest(".dr-dance-card").dataset.id);
 
 	const actions = {
 		choose: () => chooseFile("add"),
@@ -1854,7 +1854,7 @@ export function initDancePractice(root) {
 			if (state.practising) chrome.closePops();
 			else {
 				closeMenus();
-				$('.dp-panel [data-action="speed-menu"]')?.focus({ preventScroll: true });
+				$('.dr-panel [data-action="speed-menu"]')?.focus({ preventScroll: true });
 			}
 		},
 		mirror: toggleMirror,
@@ -1910,7 +1910,7 @@ export function initDancePractice(root) {
 	root.addEventListener("click", (event) => {
 		const target = event.target.closest("[data-action]");
 		// Clicking anywhere outside a setup menu closes it.
-		if (!event.target.closest(".dp-menu-anchor")) closeMenus();
+		if (!event.target.closest(".dr-menu-anchor")) closeMenus();
 		if (!target || !root.contains(target) || target.disabled) return;
 		actions[target.dataset.action]?.(target);
 	});
