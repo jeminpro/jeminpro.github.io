@@ -1,0 +1,7 @@
+<!-- Start the step here: a line, then the step running right. Tabler Icons "arrow-bar-right" (MIT). -->
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+	<path d="M20 12h-10" />
+	<path d="M20 12l-4 4" />
+	<path d="M20 12l-4 -4" />
+	<path d="M4 4v16" />
+</svg>

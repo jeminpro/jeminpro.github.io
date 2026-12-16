@@ -218,25 +218,30 @@ const jsIcons = {
 
 				<!-- Setup controls -->
 				<section class="dr-card dr-panel" aria-label="Set up steps">
+					<!-- Edit tools: one soft bar of equal tools (like the play row), and Undo / Redo apart. -->
 					<div class="dr-edit-bar" role="toolbar" aria-label="Edit steps">
-						<button type="button" class="dr-btn dr-tool" data-action="split" title="Split the step at the playhead (S)">
-							<Icon name="fa6-solid:scissors" aria-hidden="true" /><span>Split</span>
-						</button>
-						<button type="button" class="dr-btn dr-tool" data-action="trim-start" title="Start the current step at the playhead (T)">
-							<Icon name="fa6-solid:crop-simple" aria-hidden="true" /><span>Trim start</span>
-						</button>
-						<button type="button" class="dr-btn dr-tool" data-action="trim-end" title="End the current step at the playhead (E)">
-							<Icon name="fa6-solid:crop-simple" class="dr-flip" aria-hidden="true" /><span>Trim end</span>
-						</button>
-						<button type="button" class="dr-btn dr-tool" data-action="join" title="Join the current step to the one before (J)">
-							<Icon name="fa6-solid:link" aria-hidden="true" /><span>Join</span>
-						</button>
-						<button type="button" class="dr-btn dr-tool dr-tool-icon" data-action="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
-							<Icon name="fa6-solid:rotate-left" aria-hidden="true" />
-						</button>
-						<button type="button" class="dr-btn dr-tool dr-tool-icon" data-action="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>
-							<Icon name="fa6-solid:rotate-right" aria-hidden="true" />
-						</button>
+						<div class="dr-tools">
+							<button type="button" class="dr-tool" data-action="split" title="Split the step at the playhead (S)">
+								<Icon name="edit/split" aria-hidden="true" /><span>Split</span>
+							</button>
+							<button type="button" class="dr-tool" data-action="trim-start" title="Start the current step at the playhead (T)">
+								<Icon name="edit/trim-start" aria-hidden="true" /><span>Trim start</span>
+							</button>
+							<button type="button" class="dr-tool" data-action="trim-end" title="End the current step at the playhead (E)">
+								<Icon name="edit/trim-end" aria-hidden="true" /><span>Trim end</span>
+							</button>
+							<button type="button" class="dr-tool" data-action="join" title="Join the current step to the one before (J)">
+								<Icon name="edit/join" aria-hidden="true" /><span>Join</span>
+							</button>
+						</div>
+						<div class="dr-tools dr-tools-history">
+							<button type="button" class="dr-tool dr-tool-icon" data-action="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+								<Icon name="edit/undo" aria-hidden="true" />
+							</button>
+							<button type="button" class="dr-tool dr-tool-icon" data-action="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>
+								<Icon name="edit/redo" aria-hidden="true" />
+							</button>
+						</div>
 					</div>
 
 					<div class="dr-seek">
