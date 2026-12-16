@@ -25,6 +25,10 @@ const pageUrl = new URL("/tools/dance-rehearsal/", Astro.site).href;
 // data below. Plain text: each answer is used as it is in both places.
 const faq = [
 	{
+		q: "How do I start?",
+		a: "Tap Choose video and pick a dance video saved on your phone or computer, or drag one onto the page. It stays saved in this browser, so it's there next time. Not sure yet? Try the sample dance first.",
+	},
+	{
 		q: "How do I slow down a dance video?",
 		a: "Add the video and split it into steps, then tap Practise and choose a speed: 0.75×, 0.5× or 0.25×. The step keeps looping at that speed until you change it.",
 	},
@@ -33,8 +37,8 @@ const faq = [
 		a: "Turn on Mirror, or press M. The video flips left to right, so when the dancer faces you their moves match yours, like following a teacher in a mirror.",
 	},
 	{
-		q: "Can I use a TikTok, Instagram or YouTube video?",
-		a: "Yes, if the video is saved on your phone or computer. Dance Rehearsal opens video files from your device; it can't open a link.",
+		q: "How do I use a video from TikTok or Instagram?",
+		a: "Save it to your phone or computer first, then tap Choose video and pick it: Dance Rehearsal opens video files, not links. TikTok and Instagram have a Save or Download option on many videos (the creator decides whether it's there). A video your teacher sends you, or one you recorded in class, works too.",
 	},
 	{
 		q: "Are my videos uploaded anywhere?",
@@ -43,6 +47,10 @@ const faq = [
 	{
 		q: "Does it work on iPhone, Android and offline?",
 		a: "Yes. It runs in the browser on iPhone, iPad, Android, Mac and Windows. Install it as an app (on iPhone: Share, then Add to Home Screen) and it opens without an internet connection.",
+	},
+	{
+		q: "Can I use it for things other than dance?",
+		a: "Yes: anything you learn by copying a video one move at a time. A boxing combination or a martial arts form (Mirror turns an orthodox demonstration into southpaw), a Zumba, aerobics or line dance routine, cheer or gymnastics choreography, yoga or physio exercises, or sign language. Mirror also helps left-handed learners follow a right-handed teacher.",
 	},
 	{
 		q: "Is it free?",
@@ -199,7 +207,8 @@ const structuredData = {
 			     library. Plain HTML (not filled in by the script), so it's there without JavaScript. -->
 			<section class="dr-about" aria-labelledby="dr-about-title">
 				<h2 id="dr-about-title">Learn a dance from any video</h2>
-				<p>Dance Rehearsal is a free practice tool for learning choreography from a video: a TikTok or k-pop dance, a recording of your dance class, a wedding first dance. Split the video into steps, then loop one step at a time, slowed down and mirrored, until you've got it. Add a note to a step, skip the intro, and switch to looping all the steps once you're ready to run the whole routine.</p>
+				<p>Dance Rehearsal is a free practice tool for learning choreography from a video: a TikTok or k-pop dance, a recording of your dance class, a wedding first dance. Split the video into steps, then loop one step at a time, slowed down and mirrored, until you've got it. Add a note to a step, skip the intro, and switch to looping all the steps once you're ready to run the whole routine. It works just as well for a boxing combination, a martial arts form or a fitness routine.</p>
+				<p>To start, tap <strong>Choose video</strong> and pick a video saved on your phone or computer. For a video from TikTok or Instagram, save it to your device first, then choose it here.</p>
 				<p>It runs in your browser on a phone, tablet or computer, and you can install it as an app that works offline. Your videos are never uploaded.</p>
 
 				<h2 class="dr-about-faq-title">Questions</h2>
@@ -476,7 +485,8 @@ const structuredData = {
 			<ol class="dr-guide">
 				<li>
 					<h3>Add a dance</h3>
-					<p>Choose a video from your phone or computer, or try the sample.</p>
+					<p>Tap <em>Choose video</em> and pick a video from your phone or computer, or try the sample.</p>
+					<p>It has to be a video file, not a link. For a dance on TikTok or Instagram, save it to your phone with the app's <em>Save</em> or <em>Download</em> option (where the creator allows it), then choose it here. A video your teacher sends you works too.</p>
 				</li>
 				<li>
 					<h3>Split it into steps</h3>
