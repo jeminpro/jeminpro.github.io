@@ -37,12 +37,15 @@ const SAMPLE_JSON = "/tools/dance-rehearsal/sample-dance.json";
 const UNSUPPORTED = "This video format isn't supported by your browser. Try an MP4 (H.264) file.";
 /** Two clicks or taps on the setup video this close together (ms) open practice. */
 const DOUBLE_TAP_MS = 300;
-const DEFAULT_PREFS = { speed: 1, mirror: true, muted: false };
+// Mirror is two settings: practice mirrors by default (you dance facing the
+// screen), setup shows the video the right way round unless you turn it on there.
+const DEFAULT_PREFS = { speed: 1, mirror: true, setupMirror: false, muted: false };
 
 function sanitizePrefs(prefs) {
 	return {
 		speed: SPEEDS.includes(Number(prefs.speed)) ? Number(prefs.speed) : 1,
 		mirror: prefs.mirror !== false, // on unless the user turned it off
+		setupMirror: prefs.setupMirror === true,
 		muted: prefs.muted === true,
 	};
 }
@@ -689,6 +692,7 @@ export function initDanceRehearsal(root) {
 	function applyPrefsToVideo() {
 		applySpeed(prefs.speed, false);
 		player.setMirror(prefs.mirror);
+		video.classList.toggle("is-setup-mirrored", prefs.setupMirror);
 		player.setMuted(prefs.muted);
 		renderToggles();
 	}
@@ -708,7 +712,8 @@ export function initDanceRehearsal(root) {
 	}
 
 	function renderToggles() {
-		$$('[data-action="mirror"]').forEach((b) => b.setAttribute("aria-pressed", String(prefs.mirror)));
+		// The practice button shows the practice setting, the setup button its own.
+		$$('[data-action="mirror"]').forEach((b) => b.setAttribute("aria-pressed", String(b.closest(".dr-pui") ? prefs.mirror : prefs.setupMirror)));
 		$$('[data-action="mute"]').forEach((b) => {
 			b.setAttribute("aria-pressed", String(video.muted));
 			b.setAttribute("aria-label", video.muted ? "Turn sound on (U)" : "Turn sound off (U)");
@@ -716,11 +721,17 @@ export function initDanceRehearsal(root) {
 		});
 	}
 
+	/** Mirror the screen you're on: practice and setup each keep their own setting. */
 	function toggleMirror() {
-		setPref("mirror", !prefs.mirror);
-		player.setMirror(prefs.mirror);
+		if (state.practising) {
+			setPref("mirror", !prefs.mirror);
+			player.setMirror(prefs.mirror);
+			chrome.osd(prefs.mirror ? "Mirror on" : "Mirror off");
+		} else {
+			setPref("setupMirror", !prefs.setupMirror);
+			video.classList.toggle("is-setup-mirrored", prefs.setupMirror);
+		}
 		renderToggles();
-		if (state.practising) chrome.osd(prefs.mirror ? "Mirror on" : "Mirror off");
 	}
 
 	function toggleMute() {

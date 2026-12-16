@@ -447,13 +447,6 @@
 	margin-top: 1.25rem;
 }
 
-/* On the help page, under the intro. */
-.dr-help-head .dr-storage {
-	margin: 0.4rem 0 0;
-	color: var(--text-faint);
-	font-size: 0.88rem;
-}
-
 /* ---------- Dance view: in the tool bar ----------
    The dance name is the last breadcrumb; Practise and the menu sit on the right. */
 
@@ -731,13 +724,10 @@
 	touch-action: manipulation; /* a double tap opens practice instead of zooming */
 }
 
-/* Mirror is for practising; the setup page shows the video the right way round. */
-.dr-video.is-mirrored {
+/* Mirror: practice and setup each have their own setting (main.js). */
+.dr-video-wrap.is-practice .dr-video.is-mirrored,
+.dr-video-wrap:not(.is-practice) .dr-video.is-setup-mirrored {
 	transform: scaleX(-1);
-}
-
-.dr-video-wrap:not(.is-practice) .dr-video.is-mirrored {
-	transform: none;
 }
 
 /* ---------- Setup panel ---------- */
@@ -746,8 +736,9 @@
 	margin-top: 0.1rem;
 }
 
-/* Play row: moving the playhead and play/pause are one joined control;
-   sound and speed sit apart on the right, each with its own look. */
+/* Play row: the playhead buttons and play/pause are one soft bar, each button
+   only as wide as it needs; mirror, sound and speed sit in a matching bar right
+   next to it. */
 .dr-transport {
 	display: flex;
 	align-items: center;
@@ -755,19 +746,28 @@
 	margin-top: 0.6rem;
 }
 
-.dr-jog {
+.dr-jog,
+.dr-transport-side {
 	display: flex;
 	align-items: center;
-	flex: 1;
-	min-width: 0;
 	gap: 2px;
 	padding: 3px;
 	border-radius: var(--radius-full);
 	background: var(--bg-inset);
 }
 
-.dr-jog-btn {
-	flex: 1 1 0;
+.dr-jog {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+/* .dr .x beats the general `.dr button` font rule. */
+/* A set width (not just a flex basis), so the bar's own width counts it; it
+   still shrinks when the row is tight. */
+.dr .dr-jog-btn {
+	position: relative;
+	flex: 0 1 auto;
+	width: 4rem;
 	min-width: 0;
 	min-height: 2.6rem;
 	padding: 0 0.2rem;
@@ -779,17 +779,15 @@
 	font-size: 0.92rem;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
+	transition: background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .dr-jog-btn:hover {
 	background: var(--bg-elevated);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 /* A thin divider between the two buttons on each side of play. */
-.dr-jog-btn + .dr-jog-btn {
-	position: relative;
-}
-
 .dr-jog-btn + .dr-jog-btn::before {
 	content: "";
 	position: absolute;
@@ -798,6 +796,11 @@
 	bottom: 25%;
 	width: 1px;
 	background: var(--border-strong);
+}
+
+.dr-jog-btn:hover::before,
+.dr-jog-btn:hover + .dr-jog-btn::before {
+	opacity: 0;
 }
 
 .dr-unit {
@@ -812,7 +815,7 @@
 	flex: none;
 	width: 3.25rem;
 	height: 3.25rem;
-	margin-block: -0.35rem;
+	margin: -0.35rem 0.15rem;
 	padding: 0;
 	border: 0;
 	border-radius: var(--radius-full);
@@ -832,63 +835,55 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.dr-play:active {
+	.dr-play:active,
+	.dr-side-btn:active,
+	.dr-strip-btn:active {
 		transform: scale(0.95);
 	}
 }
 
 .dr-transport-side {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
 	flex: none;
 }
 
-/* Sound: a plain round icon button. */
-.dr-round-btn {
-	display: grid;
-	place-items: center;
-	width: var(--dr-tap);
-	height: var(--dr-tap);
-	padding: 0;
-	border: 1px solid var(--border-strong);
+.dr .dr-side-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.3rem;
+	min-width: 2.6rem;
+	height: 2.6rem;
+	padding: 0 0.6rem;
+	border: 0;
 	border-radius: var(--radius-full);
 	background: transparent;
 	color: var(--text);
-	font-size: 1rem;
-}
-
-.dr-round-btn:hover {
-	border-color: var(--brand);
-}
-
-.dr-round-btn[aria-pressed="true"] {
-	color: var(--brand);
-	border-color: var(--brand);
-}
-
-/* Speed: a gauge and the current speed, in a pill. */
-.dr-speed-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	min-height: var(--dr-tap);
-	padding: 0 0.75rem;
-	border: 1px solid var(--border-strong);
-	border-radius: var(--radius-full);
-	background: var(--bg-subtle);
-	color: var(--text);
-	font-weight: 700;
+	font-weight: 600;
+	font-size: 0.92rem;
 	font-variant-numeric: tabular-nums;
+	transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.dr-side-btn svg {
+	flex: none;
+	font-size: 1.25rem;
+}
+
+.dr-side-btn:hover,
+.dr-side-btn[aria-expanded="true"] {
+	background: var(--bg-elevated);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Mirror on: a solid chip, the opposite colours of the bar. */
+.dr-side-btn[data-action="mirror"][aria-pressed="true"] {
+	background: var(--text);
+	color: var(--bg-elevated);
+	box-shadow: none;
 }
 
 .dr-speed-btn svg {
 	color: var(--text-muted);
-}
-
-.dr-speed-btn:hover,
-.dr-speed-btn[aria-expanded="true"] {
-	border-color: var(--brand);
 }
 
 /* Sound on / off icon swap */
@@ -901,40 +896,44 @@
 	display: block;
 }
 
-/* Small phones: drop the "s" and tighten up so it all stays on one row. */
+/* Small phones: the playhead bar fills what's left, without the "s", and speed
+   drops its gauge, so it all stays on one row. */
 @media (max-width: 479px) {
 	.dr-transport {
 		gap: 0.35rem;
+	}
+
+	.dr-jog {
+		flex: 1 1 auto;
+	}
+
+	.dr .dr-jog-btn {
+		flex: 1 1 0;
+		width: auto;
+		font-size: 0.8rem;
+		letter-spacing: -0.01em;
 	}
 
 	.dr-unit {
 		display: none;
 	}
 
-	.dr-jog-btn {
-		font-size: 0.8rem;
-		letter-spacing: -0.01em;
-	}
-
 	.dr-play {
 		width: 2.9rem;
 		height: 2.9rem;
+		margin-inline: 0.05rem;
 		font-size: 1.1rem;
 	}
 
-	.dr-transport-side {
-		gap: 0.3rem;
+	.dr .dr-side-btn {
+		min-width: 2.3rem;
+		height: 2.4rem;
+		padding-inline: 0.4rem;
+		font-size: 0.85rem;
 	}
 
-	.dr-round-btn {
-		width: 2.5rem;
-		height: 2.5rem;
-	}
-
-	.dr-speed-btn {
-		min-height: 2.5rem;
-		padding-inline: 0.55rem;
-		gap: 0.25rem;
+	.dr-speed-btn svg {
+		display: none;
 	}
 }
 
@@ -943,10 +942,10 @@
 .dr-chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem;
+	gap: 0.45rem;
 	margin-top: 0.9rem;
-	padding: 4px;
-	margin-inline: -4px;
+	padding: 5px;
+	margin-inline: -5px;
 }
 
 /* Phones: one row that scrolls sideways, to keep the page short. */
@@ -958,47 +957,57 @@
 	}
 }
 
-.dr-chip {
+/* A soft tile in the step's colour; the selected one fills with it and gets a
+   ring of the same colour. */
+.dr .dr-chip {
 	position: relative;
 	display: grid;
 	place-items: center;
 	flex: none;
 	min-width: 2.75rem;
 	height: 2.75rem;
-	padding: 0 0.45rem;
-	border: 2px solid color-mix(in srgb, var(--step-color) 55%, transparent);
-	border-bottom: 5px solid var(--step-color);
-	border-radius: var(--radius-md);
-	background: color-mix(in srgb, var(--step-color) 16%, var(--bg-elevated));
+	padding: 0 0.5rem;
+	border: 1.5px solid color-mix(in srgb, var(--step-color) 45%, transparent);
+	border-radius: 0.85rem;
+	background: color-mix(in srgb, var(--step-color) 14%, var(--bg-elevated));
 	color: var(--text);
-	font-weight: 700;
+	font-weight: 600;
 	font-size: 1rem;
 	font-variant-numeric: tabular-nums;
+	transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .dr-chip:hover {
 	border-color: var(--step-color);
+	background: color-mix(in srgb, var(--step-color) 26%, var(--bg-elevated));
 }
 
-.dr-chip.is-selected,
-.dr-chip.is-range {
+.dr .dr-chip.is-selected,
+.dr .dr-chip.is-range {
+	border-color: var(--step-color);
 	background: var(--step-color);
 	color: #fff;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 	box-shadow:
 		0 0 0 2px var(--bg-elevated),
-		0 0 0 4px var(--text);
+		0 0 0 4px color-mix(in srgb, var(--step-color) 60%, transparent),
+		0 6px 14px -6px var(--step-color);
 }
 
 /* Skipped: grey stripes and a crossed-out eye instead of a number. */
-.dr-chip.is-skip,
-.dr-chip.is-skip.is-selected {
+.dr .dr-chip.is-skip,
+.dr .dr-chip.is-skip.is-selected {
 	border-color: var(--dr-skip);
 	border-style: dashed;
-	border-bottom-style: solid;
-	background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dr-skip) 45%, transparent) 0 4px, transparent 4px 8px), var(--bg-elevated);
+	background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dr-skip) 40%, transparent) 0 4px, transparent 4px 8px), var(--bg-elevated);
 	color: var(--text-muted);
 	text-shadow: none;
+}
+
+.dr .dr-chip.is-skip.is-selected {
+	box-shadow:
+		0 0 0 2px var(--bg-elevated),
+		0 0 0 4px var(--dr-skip);
 }
 
 .dr-chip.has-note::after {
@@ -1014,8 +1023,8 @@
 }
 
 /* ---------- The selected step's popover ----------
-   A small bubble under the chips, its arrow pointing at the selected chip.
-   main.js sets --bubble-x (where the bubble starts) and --arrow-x. */
+   A small card under the chips, a triangle on its top edge pointing at the
+   selected chip. main.js sets --bubble-x (where the card starts) and --arrow-x. */
 
 .dr-strip {
 	position: relative;
@@ -1025,46 +1034,76 @@
 	gap: 0.4rem 0.75rem;
 	width: max-content;
 	max-width: 100%;
-	margin-top: 0.7rem;
+	margin-top: 0.85rem;
 	margin-left: var(--bubble-x, 0px);
-	padding: 0.4rem 0.75rem 0.4rem 0.4rem;
-	border: 1px solid var(--border-strong);
+	padding: 0.35rem 0.8rem 0.35rem 0.35rem;
+	border: 1px solid var(--border);
 	border-top: 3px solid var(--step-color, var(--border-strong));
-	border-radius: var(--radius-md);
+	border-radius: 0.9rem;
 	background: var(--bg-elevated);
 	box-shadow: var(--shadow-md);
 }
 
-/* The arrow: a rotated square sharing the bubble's top border colour. */
+/* The triangle points up at the chip. It reaches 2px down into the coloured top
+   edge (3px), so no hairline of the page shows between the two. */
 .dr-strip::before {
 	content: "";
 	position: absolute;
-	top: -8px;
+	top: -11px;
 	left: var(--arrow-x, 1.4rem);
-	width: 12px;
-	height: 12px;
+	width: 16px;
+	height: 10px;
 	background: var(--step-color, var(--border-strong));
-	transform: translateX(-50%) rotate(45deg);
-	border-radius: 2px 0 0 0;
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	transform: translateX(-50%);
 }
 
 .dr-strip-time {
 	color: var(--text-muted);
-	font-size: 0.72rem;
-	opacity: 0.85;
+	font-size: 0.75rem;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
 
+/* Note and Skip: a small soft bar of two, like the toolbars. On = a solid chip. */
 .dr-strip-actions {
 	display: flex;
-	gap: 0.3rem;
+	gap: 2px;
+	padding: 3px;
+	border-radius: var(--radius-full);
+	background: var(--bg-inset);
 }
 
-.dr-strip-actions .dr-btn {
-	min-height: 2.25rem;
-	padding-inline: 0.6rem;
+.dr .dr-strip-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2.2rem;
+	padding: 0 0.8rem 0 0.65rem;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--text);
+	font-weight: 600;
 	font-size: 0.85rem;
+	transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.dr-strip-btn svg {
+	flex: none;
+	font-size: 1.15rem;
+}
+
+.dr-strip-btn:hover {
+	background: var(--bg-elevated);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.dr-strip-btn[aria-pressed="true"],
+.dr-strip-btn[aria-expanded="true"] {
+	background: var(--text);
+	color: var(--bg-elevated);
+	box-shadow: none;
 }
 
 .dr .dr-note {
@@ -2118,131 +2157,260 @@ body.dr-practice-lock {
 	background: var(--bg-subtle);
 }
 
-/* ---------- Help page (#help) ---------- */
+/* ---------- Help page (#help) ----------
+   One centred reading column: a short intro, the steps as a numbered timeline,
+   then the shortcuts in small cards. */
 
 .dr-help {
+	width: 100%;
 	max-width: 46rem;
-	padding: 0.5rem 0 1rem;
+	margin-inline: auto;
+	padding: 1rem 0 2rem;
 }
 
 .dr-help-head h1 {
-	margin: 0 0 0.4rem;
-	font-size: clamp(1.6rem, 5vw, 2.1rem);
-	line-height: 1.15;
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.75rem, 5vw, 2.4rem);
+	line-height: 1.1;
+	letter-spacing: -0.02em;
 }
 
-.dr-help-head p {
+.dr-help-lead {
 	margin: 0;
+	max-width: 36rem;
+	color: var(--text-muted);
+	font-size: 1.08rem;
+	line-height: 1.55;
+}
+
+/* Privacy, plus how much space the dances take (filled in by main.js). */
+.dr-help-private {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	margin: 1.25rem 0 0;
+	padding: 0.7rem 0.95rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--bg-subtle);
+	color: var(--text-muted);
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
+.dr-help-private svg {
+	flex: none;
+	margin-top: 0.15em;
+	color: var(--text-faint);
+}
+
+.dr .dr-help-section {
+	margin: 2.75rem 0 1.1rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 	color: var(--text-muted);
 }
 
+/* Steps: numbered badges joined by a thin line. */
 .dr-guide {
 	list-style: none;
 	counter-reset: dr-guide;
-	margin: 1.75rem 0 0;
+	margin: 0;
 	padding: 0;
-	display: grid;
-	gap: 1.25rem;
 }
 
 .dr-guide li {
 	counter-increment: dr-guide;
 	position: relative;
-	padding-left: 2.75rem;
+	padding: 0 0 1.6rem 3.1rem;
+}
+
+.dr-guide li:last-child {
+	padding-bottom: 0;
 }
 
 .dr-guide li::before {
 	content: counter(dr-guide);
 	position: absolute;
 	left: 0;
-	top: 0;
+	top: -0.1rem;
 	display: grid;
 	place-items: center;
-	width: 1.9rem;
-	height: 1.9rem;
+	width: 2rem;
+	height: 2rem;
 	border-radius: 50%;
 	background: var(--brand-subtle);
 	color: var(--brand);
 	font-family: var(--font-display);
 	font-weight: 700;
 	font-size: 0.95rem;
+	box-shadow: 0 0 0 4px var(--bg);
 }
 
-.dr-guide h2 {
-	font-size: 1.05rem;
-	line-height: 1.9rem;
+.dr-guide li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	left: calc(1rem - 1px);
+	top: 2.2rem;
+	bottom: 0.2rem;
+	width: 2px;
+	border-radius: 1px;
+	background: var(--border);
+}
+
+.dr-guide h3 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	font-size: 1.08rem;
+	line-height: 1.8rem;
 }
 
 .dr-guide p {
-	margin: 0.1rem 0 0;
+	margin: 0.3rem 0 0;
 	color: var(--text-muted);
+	line-height: 1.65;
 }
 
-.dr-help-section {
-	margin: 2.5rem 0 0 !important;
-	padding-top: 1.5rem;
-	border-top: 1px solid var(--border);
+/* Names of buttons, set like small labels. */
+.dr-guide em {
+	padding: 0.05em 0.45em;
+	border-radius: 6px;
+	background: var(--bg-inset);
+	color: var(--text);
+	font-style: normal;
+	font-weight: 600;
+	font-size: 0.92em;
+	white-space: nowrap;
 }
 
+.dr-help-tag {
+	padding: 0.1rem 0.55rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-full);
+	color: var(--text-muted);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	line-height: 1.4;
+}
+
+/* Shortcuts: cards of rows, the action on the left and its keys on the right. */
 .dr-key-groups {
 	display: grid;
-	gap: 0 2.5rem;
+	gap: 0.9rem;
 }
 
-@media (min-width: 750px) {
+@media (min-width: 700px) {
 	.dr-key-groups {
-		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
 	}
 }
 
-.dr-keys-title {
-	margin: 1rem 0 0.4rem;
-	font-size: 0.78rem;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--text-muted);
+.dr-key-card {
+	padding: 0.95rem 1.05rem 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background: var(--bg-elevated);
+	box-shadow: var(--shadow-sm);
 }
 
-.dr-gesture {
-	font-weight: 600;
-	font-size: 0.9rem;
+.dr .dr-keys-title {
+	margin: 0 0 0.35rem;
+	font-size: 0.95rem;
+	font-weight: 700;
 }
 
 .dr-keys {
-	display: grid;
-	gap: 0.4rem;
 	margin: 0;
 }
 
 .dr-keys div {
 	display: flex;
-	gap: 0.75rem;
-	align-items: baseline;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.5rem 0;
+	border-top: 1px solid var(--border);
+}
+
+.dr-keys div:first-child {
+	border-top: 0;
 }
 
 .dr-keys dt {
+	order: 2;
+	display: flex;
 	flex: none;
-	min-width: 5.5rem;
+	align-items: center;
+	gap: 0.25rem;
+	color: var(--text-faint);
+	font-size: 0.85rem;
 }
 
 .dr-keys dd {
 	margin: 0;
+	font-size: 0.92rem;
+}
+
+.dr-keys small {
+	display: block;
+	margin-top: 0.1rem;
 	color: var(--text-muted);
+	font-size: 0.8rem;
+}
+
+.dr-gesture {
+	padding: 0.1rem 0.55rem;
+	border-radius: var(--radius-full);
+	background: var(--bg-inset);
+	color: var(--text) !important;
+	font-weight: 600;
+	font-size: 0.8rem !important;
 }
 
 .dr kbd {
-	display: inline-block;
-	min-width: 1.6em;
-	padding: 0.05rem 0.4rem;
-	border: 1px solid var(--border-strong);
-	border-bottom-width: 2px;
+	display: inline-grid;
+	place-items: center;
+	min-width: 1.7rem;
+	height: 1.6rem;
+	padding: 0 0.4rem;
+	border: 1px solid var(--border);
 	border-radius: 6px;
 	background: var(--bg-subtle);
+	box-shadow: inset 0 -2px 0 var(--border);
+	color: var(--text);
 	font-family: var(--font-body);
-	font-size: 0.85rem;
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1;
+	vertical-align: middle;
+}
+
+/* Arrow glyphs are thin at this size, so they get a bigger font. */
+.dr kbd.dr-kbd-arrow {
+	font-size: 1rem;
+	font-weight: 500;
+}
+
+/* Keys inside running text sit a little smaller. */
+.dr p kbd,
+.dr small kbd {
+	min-width: 1.45rem;
+	height: 1.35rem;
+	font-size: 0.72rem;
+}
+
+.dr-help-foot {
+	margin: 1.25rem 0 0;
+	color: var(--text-muted);
+	font-size: 0.88rem;
 	text-align: center;
-	line-height: 1.5;
 }
 
 /* ---------- Toasts ---------- */

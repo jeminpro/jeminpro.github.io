@@ -270,14 +270,19 @@ const jsIcons = {
 							<button type="button" class="dr-jog-btn" data-action="nudge" data-amount="0.1" aria-label="Forward 0.1 seconds" title="Forward 0.1 seconds (. for one frame)">+0.1<span class="dr-unit">s</span></button>
 							<button type="button" class="dr-jog-btn" data-action="nudge" data-amount="0.3" aria-label="Forward 0.3 seconds" title="Forward 0.3 seconds">+0.3<span class="dr-unit">s</span></button>
 						</div>
+						<!-- View options, in a soft bar like the tools: mirror (setup has its own,
+						     off by default), sound and speed. -->
 						<div class="dr-transport-side">
-							<button type="button" class="dr-round-btn dr-mute" data-action="mute" aria-pressed="false" aria-label="Turn sound off (U)">
-								<Icon name="fa6-solid:volume-high" class="dr-icon-unmuted" aria-hidden="true" />
-								<Icon name="fa6-solid:volume-xmark" class="dr-icon-muted" aria-hidden="true" />
+							<button type="button" class="dr-side-btn" data-action="mirror" aria-pressed="false" aria-label="Mirror (M)" title="Mirror (M)">
+								<Icon name="mirror" aria-hidden="true" />
+							</button>
+							<button type="button" class="dr-side-btn dr-mute" data-action="mute" aria-pressed="false" aria-label="Turn sound off (U)">
+								<Icon name="edit/sound" class="dr-icon-unmuted" aria-hidden="true" />
+								<Icon name="edit/sound-off" class="dr-icon-muted" aria-hidden="true" />
 							</button>
 							<div class="dr-menu-anchor">
-								<button type="button" class="dr-speed-btn" data-action="speed-menu" aria-controls="dr-s-speed" aria-expanded="false" aria-label="Speed" title="Speed (1–4)">
-									<Icon name="fa6-solid:gauge-high" aria-hidden="true" /><span data-speed-now>1×</span>
+								<button type="button" class="dr-side-btn dr-speed-btn" data-action="speed-menu" aria-controls="dr-s-speed" aria-expanded="false" aria-label="Speed" title="Speed (1–4)">
+									<Icon name="edit/speed" aria-hidden="true" /><span data-speed-now>1×</span>
 								</button>
 								<div class="dr-pop dr-pop-up" id="dr-s-speed" data-setup-speed role="group" aria-label="Speed" hidden>
 									{
@@ -297,11 +302,11 @@ const jsIcons = {
 
 					<div class="dr-strip" data-strip role="group" aria-label="Selected step">
 						<div class="dr-strip-actions">
-							<button type="button" class="dr-btn dr-btn-small" data-action="step-note" aria-expanded="false" aria-controls="dr-note" title="Add a note to this step">
-								<Icon name="fa6-solid:note-sticky" aria-hidden="true" /> Note
+							<button type="button" class="dr-strip-btn" data-action="step-note" aria-expanded="false" aria-controls="dr-note" title="Add a note to this step">
+								<Icon name="edit/note" aria-hidden="true" /><span>Note</span>
 							</button>
-							<button type="button" class="dr-btn dr-btn-small" data-action="step-skip" aria-pressed="false">
-								<Icon name="fa6-solid:eye-slash" aria-hidden="true" /> Skip
+							<button type="button" class="dr-strip-btn" data-action="step-skip" aria-pressed="false">
+								<Icon name="edit/skip" aria-hidden="true" /><span>Skip</span>
 							</button>
 						</div>
 						<span class="dr-strip-time" data-strip-time></span>
@@ -352,71 +357,87 @@ const jsIcons = {
 		<section class="dr-help" data-help-view aria-labelledby="dr-help-title" hidden>
 			<header class="dr-help-head">
 				<h1 id="dr-help-title">How to use</h1>
-				<p>Split a dance video into steps, then loop each one slowed down and mirrored until you've got it. Your videos stay on this device and are never uploaded.</p>
-				<p class="dr-storage" data-storage-line></p>
+				<p class="dr-help-lead">Split a dance video into steps, then loop each one slowed down and mirrored until you've got it.</p>
+				<p class="dr-help-private">
+					<Icon name="fa6-solid:shield-halved" aria-hidden="true" />
+					<span>Your videos stay on this device and are never uploaded. <span data-storage-line></span></span>
+				</p>
 			</header>
 
+			<h2 class="dr-help-section">Step by step</h2>
 			<ol class="dr-guide">
 				<li>
-					<h2>Add a dance</h2>
+					<h3>Add a dance</h3>
 					<p>Choose a video from your phone or computer, or try the sample.</p>
 				</li>
 				<li>
-					<h2>Split it into steps</h2>
-					<p>Play the video, pause where a move ends and tap <em>Split</em>. Keep going to the end. To fix a step, put the playhead where it should start or end and tap <em>Trim start</em> or <em>Trim end</em>, or drag its marker on the timeline. <em>Join</em> puts a step back together with the one before it.</p>
+					<h3>Split it into steps</h3>
+					<p>Play the video, pause where a move ends and tap <em>Split</em>. Keep going to the end.</p>
+					<p>To fix a step, put the playhead where it should start or end and tap <em>Trim start</em> or <em>Trim end</em>, or drag its marker on the timeline. <em>Join</em> puts a step back together with the one before it.</p>
 				</li>
 				<li>
-					<h2>Tidy up</h2>
+					<h3>Tidy up</h3>
 					<p>Tap a step number to play it once. <em>Skip</em> leaves a part out when you practise (an intro, say), and <em>Note</em> adds a reminder to the step.</p>
 				</li>
 				<li>
-					<h2>Practise</h2>
-					<p>Tap <em>Practise</em>, or double-tap the video. The video fills the screen and loops one step. Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down or mirror it. The repeat button under the step number switches between looping this step and looping all the steps.</p>
+					<h3>Practise</h3>
+					<p>Tap <em>Practise</em>, or double-tap the video. The video fills the screen and loops one step.</p>
+					<p>Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down or mirror it. The repeat button under the step number switches between looping this step and looping all the steps.</p>
 				</li>
 				<li>
-					<h2>Finish</h2>
+					<h3>Finish</h3>
 					<p>Tap <span aria-hidden="true">✕</span>, press <kbd>Esc</kbd> or go back to return to the steps. Rename, export or delete a dance from its page.</p>
 				</li>
 				<li>
-					<h2>More than one set of steps (optional)</h2>
-					<p>To try different timings on the same video, choose <em>New version</em> from the <span aria-hidden="true">⋯</span> menu. Each version keeps its own steps; switch between them with the <em>V1</em>, <em>V2</em> button that appears at the top. <em>Import</em> adds a file's steps as new versions, so your own are never replaced.</p>
+					<h3>More than one set of steps <span class="dr-help-tag">Optional</span></h3>
+					<p>To try different timings on the same video, choose <em>New version</em> from the <span aria-hidden="true">⋯</span> menu. Each version keeps its own steps; switch between them with the <em>V1</em>, <em>V2</em> button that appears at the top.</p>
+					<p><em>Import</em> adds a file's steps as new versions, so your own are never replaced.</p>
 				</li>
 			</ol>
 
 			<h2 class="dr-help-section">Shortcuts</h2>
 			<div class="dr-key-groups">
-				<div class="dr-key-group">
-					<h3 class="dr-keys-title">Touch, in practice</h3>
-					<dl class="dr-keys">
-						<div><dt class="dr-gesture">Tap</dt><dd>Show / hide the controls</dd></div>
-						<div><dt class="dr-gesture">Swipe up</dt><dd>Next step</dd></div>
-						<div><dt class="dr-gesture">Swipe down</dt><dd>Previous step</dd></div>
-					</dl>
-					<h3 class="dr-keys-title">Mouse, in practice</h3>
-					<dl class="dr-keys">
-						<div><dt class="dr-gesture">Click</dt><dd>Play / pause</dd></div>
-						<div><dt class="dr-gesture">Move</dt><dd>Show the controls</dd></div>
-					</dl>
-				</div>
-				<div class="dr-key-group">
-					<h3 class="dr-keys-title">Keyboard</h3>
+				<section class="dr-key-card" aria-labelledby="dr-keys-play">
+					<h3 class="dr-keys-title" id="dr-keys-play">Playing</h3>
 					<dl class="dr-keys">
 						<div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div>
-						<div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 1s (<kbd>Shift</kbd> for 5s)</dd></div>
-						<div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd></div>
-						<div><dt><kbd>S</kbd> <kbd>T</kbd> <kbd>E</kbd> <kbd>J</kbd></dt><dd>Split, Trim start, Trim end, Join</dd></div>
-						<div><dt><kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo (<kbd>Shift</kbd> to redo)</dd></div>
-						<div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next step (practice)</dd></div>
-						<div><dt><kbd>P</kbd> <kbd>N</kbd></dt><dd>Previous / next step</dd></div>
-						<div><dt><kbd>A</kbd></dt><dd>Repeat this step or all steps</dd></div>
+						<div><dt><kbd class="dr-kbd-arrow">←</kbd><kbd class="dr-kbd-arrow">→</kbd></dt><dd>Back / forward 0.1s<small>Hold <kbd>Shift</kbd> for 5s</small></dd></div>
+						<div><dt><kbd>,</kbd><kbd>.</kbd></dt><dd>Previous / next frame</dd></div>
+						<div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Speed 0.25×, 0.5×, 0.75×, 1×</dd></div>
 						<div><dt><kbd>M</kbd></dt><dd>Mirror on / off</dd></div>
 						<div><dt><kbd>U</kbd></dt><dd>Sound on / off</dd></div>
-						<div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Speed 0.25×, 0.5×, 0.75×, 1×</dd></div>
-						<div><dt><kbd>Esc</kbd></dt><dd>Leave practice, or this page</dd></div>
-						<div><dt><kbd>?</kbd></dt><dd>Open / close this page</dd></div>
 					</dl>
-				</div>
+				</section>
+				<section class="dr-key-card" aria-labelledby="dr-keys-edit">
+					<h3 class="dr-keys-title" id="dr-keys-edit">Editing steps</h3>
+					<dl class="dr-keys">
+						<div><dt><kbd>S</kbd></dt><dd>Split</dd></div>
+						<div><dt><kbd>T</kbd></dt><dd>Trim start</dd></div>
+						<div><dt><kbd>E</kbd></dt><dd>Trim end</dd></div>
+						<div><dt><kbd>J</kbd></dt><dd>Join</dd></div>
+						<div><dt><kbd>P</kbd><kbd>N</kbd></dt><dd>Previous / next step</dd></div>
+						<div><dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>Undo<small>Add <kbd>Shift</kbd> to redo</small></dd></div>
+					</dl>
+				</section>
+				<section class="dr-key-card" aria-labelledby="dr-keys-practice">
+					<h3 class="dr-keys-title" id="dr-keys-practice">In practice</h3>
+					<dl class="dr-keys">
+						<div><dt><kbd class="dr-kbd-arrow">↑</kbd><kbd class="dr-kbd-arrow">↓</kbd></dt><dd>Previous / next step</dd></div>
+						<div><dt><kbd>A</kbd></dt><dd>Repeat this step or all steps</dd></div>
+						<div><dt><kbd>Esc</kbd></dt><dd>Leave practice</dd></div>
+					</dl>
+				</section>
+				<section class="dr-key-card" aria-labelledby="dr-keys-touch">
+					<h3 class="dr-keys-title" id="dr-keys-touch">Touch and mouse, in practice</h3>
+					<dl class="dr-keys">
+						<div><dt class="dr-gesture">Tap</dt><dd>Show / hide the controls</dd></div>
+						<div><dt class="dr-gesture">Swipe up / down</dt><dd>Next / previous step</dd></div>
+						<div><dt class="dr-gesture">Click</dt><dd>Play / pause</dd></div>
+						<div><dt class="dr-gesture">Move the mouse</dt><dd>Show the controls</dd></div>
+					</dl>
+				</section>
 			</div>
+			<p class="dr-help-foot">Press <kbd>?</kbd> to open or close this page, or <kbd>Esc</kbd> to leave it.</p>
 		</section>
 
 		<div class="dr-toasts" data-toasts aria-live="polite"></div>

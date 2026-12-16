@@ -27,8 +27,9 @@ export function bindKeyboard(actions, isEnabled) {
 
 	const keyMap = {
 		" ": () => actions.togglePlay(),
-		arrowleft: (e) => actions.nudge(e.shiftKey ? -5 : -1),
-		arrowright: (e) => actions.nudge(e.shiftKey ? 5 : 1),
+		// Small moves for finding a cut: 0.1s, or 5s with Shift.
+		arrowleft: (e) => actions.nudge(e.shiftKey ? -5 : -0.1),
+		arrowright: (e) => actions.nudge(e.shiftKey ? 5 : 0.1),
 		// Up and down change step in practice; elsewhere they scroll the page as usual.
 		arrowup: () => actions.arrowStep(-1),
 		arrowdown: () => actions.arrowStep(1),
