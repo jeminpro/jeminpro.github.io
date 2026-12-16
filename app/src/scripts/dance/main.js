@@ -9,7 +9,7 @@
 import { createPlayer, UnsupportedVideoError } from "./player.js";
 import { createLooper } from "./looper.js";
 import { createPracticeChrome } from "./practice.js";
-import { createStepStore, exportSteps, MIN_STEP, parseStepsJson, toSaved } from "./steps.js";
+import { blankSteps, createStepStore, exportSteps, isBlank, MAX_VERSIONS, MIN_STEP, parseStepsJson, toSaved } from "./steps.js";
 import {
 	addDance as addDanceRecord,
 	copyText,
@@ -142,10 +142,19 @@ export function initDancePractice(root) {
 		pChips: $("[data-p-chips]"),
 		playAllBtn: $('.dp-pui [data-action="play-all"]'),
 		noteBtn: $('.dp-pui [data-action="note"]'),
+		// Versions (the bar button shows once a dance has two)
+		versionAnchor: $("[data-version-anchor]"),
+		versionBtn: $('[data-action="version-menu"]'),
+		versionNow: $("[data-version-now]"),
+		versionMenu: $("[data-version-menu]"),
+		versionList: $("[data-version-list]"),
+		versionDelete: $("[data-version-delete]"),
 		// Help and dialogs
 		helpView: $("[data-help-view]"),
 		deleteDialog: $("[data-delete-dialog]"),
 		deleteName: $("[data-delete-name]"),
+		newVersionDialog: $("[data-new-version-dialog]"),
+		exportDialog: $("[data-export-dialog]"),
 	};
 
 	const shell = toolShell();
@@ -308,6 +317,7 @@ export function initDancePractice(root) {
 		dom.helpView.hidden = view !== "help";
 		$$("[data-dance-only]").forEach((node) => (node.hidden = view !== "dance"));
 		$$("[data-help-only]").forEach((node) => (node.hidden = view !== "help"));
+		renderVersionButton();
 		$$("[data-action=\"help\"]").forEach((node) => node.setAttribute("aria-pressed", String(view === "help")));
 		const backTo = view === "help" && state.dance ? state.dance.name : "your dances";
 		shell.setSubPage(view === "library" || view === "loading" ? null : { backLabel: backTo, onBack: goUp, onHome: () => go(null) });
@@ -427,10 +437,12 @@ export function initDancePractice(root) {
 		}
 		if (token !== state.loadToken) return busy();
 
-		let stepList = [];
+		let versions = [{ steps: blankSteps(duration), current: 0 }];
 		if (sampleMeta) {
 			try {
-				stepList = parseStepsJson(sampleMeta, duration).steps.map(toSaved);
+				versions = parseStepsJson(sampleMeta, duration)
+					.versions.slice(0, MAX_VERSIONS)
+					.map((list) => ({ steps: list.map(toSaved), current: 0 }));
 			} catch {
 				/* start with one step */
 			}
@@ -446,8 +458,9 @@ export function initDancePractice(root) {
 			sample,
 			thumb: await captureThumb(),
 			aspect: video.videoWidth && video.videoHeight ? Number((video.videoWidth / video.videoHeight).toFixed(4)) : null,
-			steps: stepList,
-			resume: null,
+			versions, // each: { steps, current } — its saved steps and the step practice last looped
+			version: 0, // the open version
+			resume: null, // { time }: where the playhead was
 			hasVideo: false,
 			createdAt: now,
 			openedAt: now,
@@ -554,6 +567,8 @@ export function initDancePractice(root) {
 		}
 		if (readHash().practise) replaceHash(id); // practice needs a tap to go full screen
 
+		if (!Array.isArray(dance.versions) || !dance.versions.length) dance.versions = [{ steps: [], current: 0 }];
+		dance.version = clamp(Math.floor(Number(dance.version)) || 0, 0, dance.versions.length - 1);
 		state.dance = dance;
 		state.videoReady = false;
 		state.undoStack = [];
@@ -578,7 +593,8 @@ export function initDancePractice(root) {
 			if (!blob) {
 				dom.relink.hidden = false;
 				dom.app.hidden = true;
-				store.load(dance.steps, dance.duration);
+				store.load(activeVersion().steps, dance.duration);
+				renderVersionButton();
 				return;
 			}
 			try {
@@ -597,10 +613,11 @@ export function initDancePractice(root) {
 		dom.seek.max = String(duration);
 		dom.pSeek.max = String(duration);
 		dom.totalTime.textContent = formatTime(duration);
-		store.load(dance.steps, duration);
+		store.load(activeVersion().steps, duration);
+		state.current = nearestPractised(clamp(Number(activeVersion().current) || 0, 0, steps().length - 1), 1);
+		renderVersionButton();
 
 		const resume = dance.resume || {};
-		state.current = nearestPractised(clamp(Number(resume.current) || 0, 0, steps().length - 1), 1);
 		player.seek(Number(resume.time) > 0 ? Number(resume.time) : 0);
 		renderDance();
 		updateTime();
@@ -637,14 +654,22 @@ export function initDancePractice(root) {
 	function saveResume() {
 		const dance = state.dance;
 		if (!dance || !state.videoReady) return;
-		dance.resume = { time: video.currentTime, current: state.current };
+		dance.resume = { time: video.currentTime };
+		activeVersion().current = state.current;
 		scheduleSave();
+	}
+
+	/** Copy the step list being edited into the open version of the dance record. */
+	function syncVersion() {
+		const dance = state.dance;
+		if (!dance || !steps().length) return;
+		activeVersion().steps = steps().map(toSaved); // end times only; each start is the previous end
 	}
 
 	const saveNow = debounce(async () => {
 		const dance = state.dance;
 		if (!dance) return;
-		dance.steps = steps().map(toSaved); // end times only; each start is the previous end
+		syncVersion();
 		dance.duration = store.duration || dance.duration;
 		const memory = state.memory.get(dance.id);
 		if (memory) memory.dance = dance;
@@ -705,6 +730,7 @@ export function initDancePractice(root) {
 	function setupPops() {
 		return [
 			[dom.menu, dom.menuBtn],
+			[dom.versionMenu, dom.versionBtn],
 			[dom.setupSpeedPop, $('.dp-panel [data-action="speed-menu"]')],
 		];
 	}
@@ -722,6 +748,153 @@ export function initDancePractice(root) {
 		pop.hidden = !open;
 		button.setAttribute("aria-expanded", String(open));
 		if (open) (pop.querySelector('[aria-pressed="true"]') || pop.querySelector("button"))?.focus({ preventScroll: true });
+	}
+
+	// ---------- Versions ----------
+	// A dance can have several versions: separate step lists for the same video,
+	// numbered 1, 2, 3… by position. The step store holds the open one; it's
+	// copied back into dance.versions when saving and before switching.
+
+	const activeVersion = () => state.dance.versions[state.dance.version];
+	const versionCount = () => state.dance?.versions?.length || 0;
+	const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+	/** Steps practised in version i (the open one is read live from the store). */
+	function practisedCount(i) {
+		if (i === state.dance.version) return store.practiceIndexes().length;
+		return Math.max(1, state.dance.versions[i].steps.filter((s) => !s.skip).length);
+	}
+
+	/** The bar's version button: only shown once a dance has two or more versions. */
+	function renderVersionButton() {
+		const count = state.view === "dance" ? versionCount() : 0;
+		dom.versionAnchor.hidden = count < 2;
+		if (count < 2) return;
+		const n = state.dance.version + 1;
+		dom.versionNow.textContent = `V${n}`;
+		dom.versionBtn.setAttribute("aria-label", `Version ${n} of ${count}. Change version`);
+		dom.versionBtn.title = `Version ${n} of ${count}`;
+	}
+
+	function renderVersionList() {
+		const dance = state.dance;
+		if (!dance) return;
+		const items = dance.versions.map((_, i) => {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "dp-pop-item dp-version-item";
+			button.dataset.action = "pick-version";
+			button.dataset.version = String(i);
+			button.setAttribute("aria-pressed", String(i === dance.version));
+			const name = document.createElement("span");
+			name.className = "dp-version-name";
+			name.textContent = `Version ${i + 1}`;
+			const meta = document.createElement("span");
+			meta.className = "dp-version-meta";
+			meta.textContent = plural(practisedCount(i), "step");
+			button.append(icon("check"), name, meta);
+			return button;
+		});
+		dom.versionList.replaceChildren(...items);
+		dom.versionDelete.textContent = `Delete Version ${dance.version + 1}`;
+	}
+
+	/** Show the open version: its steps, the step it was on, and fresh undo. */
+	function loadVersion() {
+		const dance = state.dance;
+		const v = activeVersion();
+		stopPlayback();
+		state.undoStack = [];
+		state.redoStack = [];
+		state.noteOpenFor = -1;
+		state.playAll = false;
+		store.load(v.steps, store.duration || dance.duration);
+		state.current = nearestPractised(clamp(Number(v.current) || 0, 0, steps().length - 1), 1);
+		renderVersionButton();
+		renderDance();
+		updateHistoryButtons();
+	}
+
+	function switchVersion(i) {
+		const dance = state.dance;
+		if (!dance || i === dance.version || !dance.versions[i]) return;
+		syncVersion();
+		activeVersion().current = state.current;
+		dance.version = i;
+		loadVersion();
+		toast(`Version ${i + 1}`, { timeout: 1500 });
+	}
+
+	/** A copy of the versions, for an Undo button. */
+	function snapshotVersions() {
+		syncVersion();
+		activeVersion().current = state.current;
+		const dance = state.dance;
+		return { dance, versions: JSON.parse(JSON.stringify(dance.versions)), version: dance.version };
+	}
+
+	function restoreVersions(snapshot) {
+		if (state.dance !== snapshot.dance) return; // that dance isn't open any more
+		state.dance.versions = snapshot.versions;
+		state.dance.version = snapshot.version;
+		loadVersion();
+		scheduleSave();
+	}
+
+	/** Add versions after the others and open the first one added. */
+	function addVersions(list, { replace = false } = {}) {
+		const dance = state.dance;
+		const base = replace ? [] : dance.versions;
+		dance.versions = [...base, ...list];
+		dance.version = base.length;
+		loadVersion();
+		scheduleSave();
+	}
+
+	function askNewVersion() {
+		closeMenus();
+		if (!state.dance) return;
+		if (versionCount() >= MAX_VERSIONS) return toast(`A dance can have up to ${MAX_VERSIONS} versions. Delete one first.`, { error: true });
+		const dialog = dom.newVersionDialog;
+		if (typeof dialog?.showModal !== "function") return newVersion("copy");
+		const from = state.dance.version + 1;
+		dialog.querySelectorAll("[data-version-from]").forEach((node) => (node.textContent = `Version ${from}`));
+		ask(dialog, (choice) => (choice === "copy" || choice === "blank") && newVersion(choice));
+	}
+
+	function newVersion(kind) {
+		const dance = state.dance;
+		if (!dance || versionCount() >= MAX_VERSIONS) return;
+		syncVersion();
+		const fromN = dance.version + 1;
+		const n = versionCount() + 1;
+		const copy = kind === "copy";
+		const list = copy ? activeVersion().steps.map((s) => ({ ...s })) : blankSteps(store.duration || dance.duration);
+		addVersions([{ steps: list, current: copy ? state.current : 0 }]);
+		toast(copy ? `Made Version ${n}, a copy of Version ${fromN}` : `Made Version ${n}`);
+	}
+
+	function deleteVersion() {
+		closeMenus();
+		const dance = state.dance;
+		if (!dance || versionCount() < 2) return;
+		const before = snapshotVersions();
+		const gone = dance.version;
+		dance.versions.splice(gone, 1);
+		dance.version = Math.max(0, gone - 1);
+		loadVersion();
+		scheduleSave();
+		toast(`Deleted Version ${gone + 1}`, { actionLabel: "Undo", onAction: () => restoreVersions(before) });
+	}
+
+	/**
+	 * Open a dialog whose buttons each return a value; call back with the one chosen
+	 * ("" or "cancel" when closed without a choice).
+	 */
+	function ask(dialog, onChoice) {
+		dialog.returnValue = "";
+		dialog.addEventListener("close", () => onChoice(dialog.returnValue), { once: true });
+		dialog.showModal();
 	}
 
 	// ---------- Practice ----------
@@ -1257,7 +1430,8 @@ export function initDancePractice(root) {
 		state.practiceIndex = i;
 		const n = number(i);
 		const total = store.practiceIndexes().length;
-		dom.pTitle.textContent = state.playAll ? `All steps · ${n ? `step ${n}` : "skipped part"}` : `Step ${n} / ${total}`;
+		const version = versionCount() > 1 ? ` · V${state.dance.version + 1}` : "";
+		dom.pTitle.textContent = (state.playAll ? `All steps · ${n ? `step ${n}` : "skipped part"}` : `Step ${n} / ${total}`) + version;
 		dom.pNum.textContent = n ? String(n) : "–";
 		const note = list[i]?.notes.trim();
 		dom.pNote.hidden = !state.showNote;
@@ -1306,25 +1480,68 @@ export function initDancePractice(root) {
 
 	// ---------- Data: export, import, delete ----------
 
-	async function exportJson() {
-		const text = exportSteps(state.dance, steps());
-		const base = state.dance.name.replace(/[^\w\- ]+/g, "").trim() || "dance";
-		if (downloadText(`${base}-steps.json`, text)) return toast("Exported steps");
+	/** Export the steps. With more than one version, ask whether to export the open one or all of them. */
+	function askExport() {
+		closeMenus();
+		const dance = state.dance;
+		if (!dance) return;
+		const count = versionCount();
+		const dialog = dom.exportDialog;
+		if (count < 2 || typeof dialog?.showModal !== "function") return exportJson("one");
+		dialog.querySelectorAll("[data-export-one]").forEach((node) => (node.textContent = `Version ${dance.version + 1}`));
+		dialog.querySelectorAll("[data-export-all]").forEach((node) => (node.textContent = `All ${count} versions`));
+		ask(dialog, (choice) => (choice === "one" || choice === "all") && exportJson(choice));
+	}
+
+	/** @param {"one" | "all"} which the open version, or every version */
+	async function exportJson(which) {
+		const dance = state.dance;
+		if (!dance) return;
+		syncVersion();
+		const count = versionCount();
+		const all = which === "all" && count > 1;
+		const text = exportSteps(dance, all ? dance.versions.map((v) => v.steps) : [activeVersion().steps]);
+		const base = dance.name.replace(/[^\w\- ]+/g, "").trim() || "dance";
+		const part = count < 2 ? "" : all ? "-all" : `-v${dance.version + 1}`;
+		const done = count < 2 ? "Exported steps" : all ? `Exported ${count} versions` : `Exported Version ${dance.version + 1}`;
+		if (downloadText(`${base}${part}-steps.json`, text)) return toast(done);
 		if (await copyText(text)) toast("Your browser couldn't download the file, so the steps were copied to the clipboard instead.", { timeout: 7000 });
 		else toast("Your browser couldn't export the steps.", { error: true });
 	}
 
+	/**
+	 * Import a steps file. Its versions are added after the dance's own, never
+	 * over them, except a dance's only version when nothing has been done to it yet.
+	 */
 	function importText(text) {
+		const dance = state.dance;
+		if (!dance) return;
 		let parsed;
 		try {
-			parsed = parseStepsJson(text, store.duration);
+			parsed = parseStepsJson(text, store.duration || dance.duration);
 		} catch (error) {
 			return toast(error.message, { error: true });
 		}
-		pushUndo();
-		stopPlayback();
-		store.replace(parsed.steps);
-		toast(`Imported ${parsed.steps.length} steps`, { actionLabel: "Undo", onAction: undo });
+		const before = snapshotVersions();
+		const replace = versionCount() === 1 && isBlank(activeVersion().steps);
+		const room = MAX_VERSIONS - (replace ? 0 : versionCount());
+		if (room <= 0) return toast(`A dance can have up to ${MAX_VERSIONS} versions. Delete one to import more.`, { error: true });
+		const list = parsed.versions.slice(0, room).map((v) => ({ steps: v.map(toSaved), current: 0 }));
+		addVersions(list, { replace });
+
+		const first = dance.version + 1;
+		const last = first + list.length - 1;
+		let message;
+		if (versionCount() === 1) message = `Imported ${plural(steps().length, "step")}`;
+		else if (list.length === 1) message = `Added as Version ${first}`;
+		else message = `Added Versions ${first}–${last}`;
+		if (list.length < parsed.versions.length) message += ` (${list.length} of ${parsed.versions.length}: a dance can have up to ${MAX_VERSIONS})`;
+		toast(message, { actionLabel: "Undo", onAction: () => restoreVersions(before) });
+
+		const length = store.duration || dance.duration;
+		if (parsed.duration && Math.abs(parsed.duration - length) > 1) {
+			toast("That file was made for a video of a different length, so the steps may not line up.", { error: true, timeout: 8000 });
+		}
 	}
 
 	/** Ask before deleting a dance; deleting can't be undone. */
@@ -1670,10 +1887,18 @@ export function initDancePractice(root) {
 		"prev-step": () => stepBy(-1),
 		"next-step": () => stepBy(1),
 		"play-all": togglePlayAll,
-		export: () => {
-			closeMenus();
-			exportJson();
+		export: askExport,
+		"version-menu": (button) => {
+			renderVersionList();
+			toggleSetupPop(dom.versionMenu, button);
 		},
+		"pick-version": (button) => {
+			closeMenus();
+			switchVersion(Number(button.dataset.version));
+			dom.versionBtn.focus({ preventScroll: true });
+		},
+		"new-version": askNewVersion,
+		"delete-version": deleteVersion,
 		import: () => {
 			closeMenus();
 			dom.jsonInput.value = "";

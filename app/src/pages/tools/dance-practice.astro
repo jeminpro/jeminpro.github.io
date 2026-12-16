@@ -11,6 +11,7 @@ const jsIcons = {
 	skip: "eye-slash",
 	warn: "triangle-exclamation",
 	video: "film",
+	check: "check",
 };
 ---
 
@@ -39,6 +40,18 @@ const jsIcons = {
 		<button type="button" class="tb-icon-btn" data-action="help" aria-pressed="false" aria-label="How to use (?)" title="How to use (?)">
 			<Icon name="bar/help" aria-hidden="true" />
 		</button>
+		<!-- Versions: shown by the script once a dance has two or more. -->
+		<div class="dp-menu-anchor dp-version-anchor" data-version-anchor hidden>
+			<button type="button" class="dp-version-btn" data-action="version-menu" aria-expanded="false" aria-controls="dp-version-menu" aria-label="Change version" title="Change version">
+				<span data-version-now>V1</span><Icon name="fa6-solid:chevron-down" class="dp-version-caret" aria-hidden="true" />
+			</button>
+			<div class="dp-pop dp-menu dp-version-menu" id="dp-version-menu" data-version-menu hidden>
+				<div class="dp-version-list" data-version-list role="group" aria-label="Versions"></div>
+				<hr class="dp-pop-sep" />
+				<button type="button" class="dp-pop-item" data-action="new-version"><Icon name="fa6-solid:plus" aria-hidden="true" /> New version…</button>
+				<button type="button" class="dp-pop-item is-danger" data-action="delete-version"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> <span data-version-delete>Delete version</span></button>
+			</div>
+		</div>
 		<button type="button" class="dp-btn dp-btn-primary dp-practise-btn" data-action="practise" data-dance-only hidden aria-label="Practise" title="Practise">
 			<Icon name="fa6-solid:play" aria-hidden="true" /><span class="dp-practise-text">Practise</span>
 		</button>
@@ -47,6 +60,7 @@ const jsIcons = {
 				<Icon name="bar/more" aria-hidden="true" />
 			</button>
 			<div class="dp-pop dp-menu" id="dp-dance-menu" data-menu hidden>
+				<button type="button" class="dp-pop-item" data-action="new-version"><Icon name="fa6-solid:clone" aria-hidden="true" /> New version…</button>
 				<button type="button" class="dp-pop-item" data-action="export"><Icon name="fa6-solid:download" aria-hidden="true" /> Export steps</button>
 				<button type="button" class="dp-pop-item" data-action="import"><Icon name="fa6-solid:upload" aria-hidden="true" /> Import steps</button>
 				<button type="button" class="dp-pop-item is-danger" data-action="delete-dance"><Icon name="fa6-solid:trash-can" aria-hidden="true" /> Delete dance</button>
@@ -286,6 +300,30 @@ const jsIcons = {
 			</form>
 		</dialog>
 
+		<dialog class="dp-dialog" data-new-version-dialog aria-labelledby="dp-new-version-title">
+			<form method="dialog">
+				<h2 id="dp-new-version-title">New version</h2>
+				<p>A version is another set of steps for the same video, with its own timings. Your other versions stay as they are.</p>
+				<div class="dp-dialog-actions">
+					<button type="submit" class="dp-btn" value="cancel">Cancel</button>
+					<button type="submit" class="dp-btn" value="blank">Start blank</button>
+					<button type="submit" class="dp-btn dp-btn-primary" value="copy" autofocus>Copy <span data-version-from>Version 1</span></button>
+				</div>
+			</form>
+		</dialog>
+
+		<dialog class="dp-dialog" data-export-dialog aria-labelledby="dp-export-title">
+			<form method="dialog">
+				<h2 id="dp-export-title">Export steps</h2>
+				<p>Export the version you're on, or every version of this dance in one file.</p>
+				<div class="dp-dialog-actions">
+					<button type="submit" class="dp-btn" value="cancel">Cancel</button>
+					<button type="submit" class="dp-btn" value="all" data-export-all>All versions</button>
+					<button type="submit" class="dp-btn dp-btn-primary" value="one" autofocus data-export-one>Version 1</button>
+				</div>
+			</form>
+		</dialog>
+
 		<p class="dp-loading" data-loading>Loading…</p>
 
 		<!-- ============ How to use: its own page (#help), opened from the ? in the bar ============ -->
@@ -316,6 +354,10 @@ const jsIcons = {
 				<li>
 					<h2>Finish</h2>
 					<p>Tap <span aria-hidden="true">✕</span>, press <kbd>Esc</kbd> or go back to return to the steps. Rename, export or delete a dance from its page.</p>
+				</li>
+				<li>
+					<h2>More than one set of steps (optional)</h2>
+					<p>To try different timings on the same video, choose <em>New version</em> from the <span aria-hidden="true">⋯</span> menu. Each version keeps its own steps; switch between them with the <em>V1</em>, <em>V2</em> button that appears at the top. <em>Import</em> adds a file's steps as new versions, so your own are never replaced.</p>
 				</li>
 			</ol>
 

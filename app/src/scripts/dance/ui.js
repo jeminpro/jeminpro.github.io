@@ -191,6 +191,7 @@ export function renderDanceList(list, dances, icon, ratios = new Map(), lead = n
 						"span",
 						{ class: "dp-dance-text" },
 						el("span", { class: "dp-dance-title" }, dance.name),
+						dance.versions?.length > 1 ? el("span", { class: "dp-dance-meta" }, `${dance.versions.length} versions`) : null,
 						dance.hasVideo === false ? el("span", { class: "dp-dance-warn" }, icon("warn"), " Video not saved") : null,
 					),
 				),

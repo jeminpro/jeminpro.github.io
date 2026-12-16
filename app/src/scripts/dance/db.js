@@ -1,5 +1,5 @@
 // Storage for the dance library.
-//   IndexedDB "dances" : one record per dance (name, steps, progress, thumbnail).
+//   IndexedDB "dances" : one record per dance (name, its versions of steps, progress, thumbnail).
 //                        IndexedDB numbers dances 1, 2, 3…; a number is never reused.
 //   IndexedDB "media"  : the video file for each dance, under the dance's number
 //   localStorage       : player preferences
@@ -7,7 +7,7 @@
 
 const DB_NAME = "jeminpro-dance-practice";
 // Beta: a new version starts from an empty database (no migrations).
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 const DANCES = "dances";
 const MEDIA = "media";
 const PREFS_KEY = "dancePractice.prefs";

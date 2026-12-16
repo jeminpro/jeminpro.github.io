@@ -8,7 +8,9 @@ import { roundTime } from "./util.js";
 
 export const MIN_STEP = 0.2;
 export const EXPORT_APP = "jeminpro-dance-practice";
-export const EXPORT_VERSION = 1;
+export const EXPORT_VERSION = 2;
+/** A dance can hold several versions (separate step lists for the same video), up to this many. */
+export const MAX_VERSIONS = 9;
 
 let seq = 0;
 const stepId = () => `s${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -51,20 +53,35 @@ export function stepsFromEnds(list, duration) {
 /** The saved form of a step: no start, because it's the previous step's end. */
 export const toSaved = ({ end, notes, skip }) => ({ end, notes, skip });
 
-export function exportSteps(dance, steps) {
+/** Saved steps for a new, blank version: one step for the whole video. */
+export const blankSteps = (duration) => stepsFromEnds([], duration).map(toSaved);
+
+/** A version nobody has worked on yet: one step, no note, not skipped. */
+export const isBlank = (saved) => !Array.isArray(saved) || (saved.length <= 1 && !saved.some((s) => s?.skip || s?.notes?.trim()));
+
+/**
+ * The export file. It always holds a list of versions, even when there's only one.
+ * @param {object} dance
+ * @param {Array<Array<{ end: number, notes: string, skip: boolean }>>} versions the steps of each version
+ */
+export function exportSteps(dance, versions) {
 	return JSON.stringify(
 		{
 			app: EXPORT_APP,
 			version: EXPORT_VERSION,
 			dance: { name: dance.name, fileName: dance.fileName, duration: roundTime(dance.duration) },
-			steps: steps.map(toSaved),
+			versions: versions.map((steps) => ({ steps: steps.map(toSaved) })),
 		},
 		null,
 		2,
 	);
 }
 
-/** Parse a file exported from this tool. Throws a user-facing Error. */
+/**
+ * Parse a file exported from this tool. Throws a user-facing Error.
+ * @returns {{ versions: object[][], duration: number | null }} each version's steps, and
+ *   the length of the video the file was made for (null if it doesn't say)
+ */
 export function parseStepsJson(text, duration) {
 	let data;
 	try {
@@ -72,9 +89,14 @@ export function parseStepsJson(text, duration) {
 	} catch {
 		throw new Error("That file isn't valid JSON. Use a file from Export steps.");
 	}
-	if (data?.app !== EXPORT_APP || !Array.isArray(data.steps)) throw new Error("That isn't a steps file from this tool.");
-	if (!data.steps.some((item) => Number.isFinite(Number(item?.end)))) throw new Error("No steps found in that file.");
-	return { steps: stepsFromEnds(data.steps, duration) };
+	if (data?.app !== EXPORT_APP || !Array.isArray(data.versions)) throw new Error("That isn't a steps file from this tool.");
+	const versions = data.versions
+		.map((v) => (Array.isArray(v?.steps) ? v.steps : []))
+		.filter((list) => list.some((item) => Number.isFinite(Number(item?.end))))
+		.map((list) => stepsFromEnds(list, duration));
+	if (!versions.length) throw new Error("No steps found in that file.");
+	const madeFor = Number(data.dance?.duration);
+	return { versions, duration: Number.isFinite(madeFor) && madeFor > 0 ? madeFor : null };
 }
 
 /**
