@@ -186,6 +186,14 @@
 
 /* ---------- Library ---------- */
 
+/* One centred column, like the help page: the welcome, your dances and the
+   About section share its edges. A dance's own page keeps the full width. */
+.dr-library {
+	width: 100%;
+	max-width: 46rem;
+	margin-inline: auto;
+}
+
 .dr-welcome {
 	display: flex;
 	flex-direction: column;
@@ -267,8 +275,7 @@
 /* ---------- About (library only, under the fold) ---------- */
 
 .dr-about {
-	max-width: 46rem;
-	margin: 2rem auto 0;
+	margin-top: 2rem;
 	padding-top: 2rem;
 	border-top: 1px solid var(--border);
 	color: var(--text-muted);
