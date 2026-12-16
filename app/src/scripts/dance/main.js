@@ -143,6 +143,9 @@ export function initDanceRehearsal(root) {
 		stepPop: $("[data-step-pop]"),
 		pChips: $("[data-p-chips]"),
 		playAllBtn: $('.dr-pui [data-action="play-all"]'),
+		pickAllBtn: $('.dr-pui [data-action="pick-all"]'),
+		repeatParts: $$(".dr-pui [data-p-repeat-part]"),
+		pMode: $("[data-p-mode]"),
 		noteBtn: $('.dr-pui [data-action="note"]'),
 		// Versions (the bar button shows once a dance has two)
 		versionAnchor: $("[data-version-anchor]"),
@@ -1419,8 +1422,12 @@ export function initDanceRehearsal(root) {
 		const practised = store.practiceIndexes();
 		if (practised.length < 2) state.playAll = false;
 		renderSegments(dom.pSegments, { steps: steps(), duration: store.duration, current: -1, range: practiceRange() });
-		dom.playAllBtn.hidden = practised.length < 2;
+		// The repeat mode (this step / all steps) only means something with two or more steps.
+		dom.repeatParts.forEach((part) => (part.hidden = practised.length < 2));
 		dom.playAllBtn.setAttribute("aria-pressed", String(state.playAll));
+		dom.playAllBtn.title = state.playAll ? "Repeat all steps (A)" : "Repeat this step (A)";
+		dom.pickAllBtn.setAttribute("aria-pressed", String(state.playAll));
+		dom.pMode.textContent = state.playAll ? "All steps" : "This step";
 		dom.noteBtn.hidden = !store.hasNotes();
 		dom.noteBtn.setAttribute("aria-pressed", String(state.showNote));
 		renderPracticeNow(true);
@@ -1899,6 +1906,11 @@ export function initDanceRehearsal(root) {
 			chrome.closePops();
 			setCurrent(i);
 			chrome.osd(label(i));
+		},
+		// "All steps" at the top of the step list: the same as switching repeat to all.
+		"pick-all": () => {
+			chrome.closePops();
+			if (!state.playAll) togglePlayAll();
 		},
 		"prev-step": () => stepBy(-1),
 		"next-step": () => stepBy(1),

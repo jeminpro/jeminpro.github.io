@@ -148,34 +148,47 @@ const jsIcons = {
 								</div>
 							</div>
 
+							<!-- Grouped pills. The step pill holds the step arrows, the step number (opens the
+							     step list) and the repeat mode: loop this step, or loop all steps (Play all). -->
 							<div class="dr-pui-group" role="toolbar" aria-label="Practice controls">
-								<div class="dr-pui-steps">
-									<button type="button" class="dr-pbtn" data-action="prev-step" aria-label="Previous step (↑)" title="Previous step (↑)">
-										<Icon name="fa6-solid:chevron-up" aria-hidden="true" />
-									</button>
-									<button type="button" class="dr-pbtn dr-pbtn-num" data-action="step-picker" aria-controls="dr-step-pop" aria-expanded="false" aria-label="Choose a step" title="Choose a step">
-										<span data-p-num>1</span>
-									</button>
-									<button type="button" class="dr-pbtn" data-action="next-step" aria-label="Next step (↓)" title="Next step (↓)">
-										<Icon name="fa6-solid:chevron-down" aria-hidden="true" />
-									</button>
+								<div class="dr-pctl-steps">
+									<div class="dr-pui-steps dr-ppill">
+										<button type="button" class="dr-pbtn" data-action="prev-step" aria-label="Previous step (↑)" title="Previous step (↑)">
+											<Icon name="fa6-solid:chevron-up" aria-hidden="true" />
+										</button>
+										<button type="button" class="dr-pbtn dr-pbtn-num" data-action="step-picker" aria-controls="dr-step-pop" aria-expanded="false" aria-label="Choose a step" title="Choose a step">
+											<span data-p-num>1</span>
+										</button>
+										<button type="button" class="dr-pbtn" data-action="next-step" aria-label="Next step (↓)" title="Next step (↓)">
+											<Icon name="fa6-solid:chevron-down" aria-hidden="true" />
+										</button>
+										<span class="dr-ppill-sep" data-p-repeat-part aria-hidden="true"></span>
+										<button type="button" class="dr-pbtn dr-repeat" data-action="play-all" data-p-repeat-part aria-pressed="false" aria-label="Play all steps (A)" title="Repeat this step (A)">
+											<Icon name="fa6-solid:repeat" aria-hidden="true" />
+											<span class="dr-repeat-one" aria-hidden="true">1</span>
+										</button>
+									</div>
+									<span class="dr-plabel" data-p-repeat-part data-p-mode aria-hidden="true">This step</span>
 								</div>
 								<div class="dr-pui-opts">
-									<button type="button" class="dr-pbtn" data-action="play-all" aria-pressed="false" aria-label="Play all steps (A)" title="Play all steps (A)">
-										<Icon name="fa6-solid:list-ol" aria-hidden="true" />
+									<button type="button" class="dr-pctl" data-action="speed-menu" aria-controls="dr-p-speed" aria-expanded="false" aria-label="Speed" title="Speed (1–4)">
+										<span class="dr-pctl-face dr-pctl-text"><span data-speed-now>1×</span></span>
+										<span class="dr-plabel" aria-hidden="true">Speed</span>
 									</button>
-									<button type="button" class="dr-pbtn dr-pbtn-text" data-action="speed-menu" aria-controls="dr-p-speed" aria-expanded="false" aria-label="Speed" title="Speed (1–4)">
-										<span data-speed-now>1×</span>
+									<button type="button" class="dr-pctl" data-action="mirror" aria-pressed="false" aria-label="Mirror (M)" title="Mirror (M)">
+										<span class="dr-pctl-face"><Icon name="mirror" class="dr-icon-mirror" aria-hidden="true" /></span>
+										<span class="dr-plabel" aria-hidden="true">Mirror</span>
 									</button>
-									<button type="button" class="dr-pbtn" data-action="mirror" aria-pressed="false" aria-label="Mirror (M)" title="Mirror (M)">
-										<Icon name="fa6-solid:left-right" aria-hidden="true" />
+									<button type="button" class="dr-pctl dr-mute" data-action="mute" aria-pressed="false" aria-label="Turn sound off (U)">
+										<span class="dr-pctl-face">
+											<Icon name="fa6-solid:volume-high" class="dr-icon-unmuted" aria-hidden="true" />
+											<Icon name="fa6-solid:volume-xmark" class="dr-icon-muted" aria-hidden="true" />
+										</span>
+										<span class="dr-plabel" aria-hidden="true">Sound</span>
 									</button>
-									<button type="button" class="dr-pbtn dr-mute" data-action="mute" aria-pressed="false" aria-label="Turn sound off (U)">
-										<Icon name="fa6-solid:volume-high" class="dr-icon-unmuted" aria-hidden="true" />
-										<Icon name="fa6-solid:volume-xmark" class="dr-icon-muted" aria-hidden="true" />
-									</button>
-									<button type="button" class="dr-pbtn" data-action="note" aria-pressed="false" aria-label="Show notes" title="Show notes" hidden>
-										<Icon name="fa6-solid:note-sticky" aria-hidden="true" />
+									<button type="button" class="dr-pctl" data-action="note" aria-pressed="false" aria-label="Show notes" title="Show notes" hidden>
+										<span class="dr-pctl-face"><Icon name="fa6-solid:note-sticky" aria-hidden="true" /></span>
+										<span class="dr-plabel" aria-hidden="true">Note</span>
 									</button>
 								</div>
 							</div>
@@ -190,6 +203,10 @@ const jsIcons = {
 								}
 							</div>
 							<div class="dr-pop dr-pop-steps" id="dr-step-pop" data-step-pop role="group" aria-label="Choose a step" hidden>
+								<button type="button" class="dr-pop-item dr-pop-all" data-action="pick-all" data-p-repeat-part aria-pressed="false">
+									<Icon name="fa6-solid:repeat" aria-hidden="true" />
+									All steps
+								</button>
 								<div class="dr-chips dr-chips-pop" data-p-chips></div>
 							</div>
 						</div>
@@ -349,7 +366,7 @@ const jsIcons = {
 				</li>
 				<li>
 					<h2>Practise</h2>
-					<p>Tap <em>Practise</em>, or double-tap the video. The video fills the screen and loops one step. Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down, mirror it or play all the steps.</p>
+					<p>Tap <em>Practise</em>, or double-tap the video. The video fills the screen and loops one step. Tap the video to show the controls: <span aria-hidden="true">▲ ▼</span> (or swipe up and down) change step, and you can slow it down or mirror it. The repeat button under the step number switches between looping this step and looping all the steps.</p>
 				</li>
 				<li>
 					<h2>Finish</h2>
@@ -386,7 +403,7 @@ const jsIcons = {
 						<div><dt><kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo (<kbd>Shift</kbd> to redo)</dd></div>
 						<div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next step (practice)</dd></div>
 						<div><dt><kbd>P</kbd> <kbd>N</kbd></dt><dd>Previous / next step</dd></div>
-						<div><dt><kbd>A</kbd></dt><dd>Play all steps</dd></div>
+						<div><dt><kbd>A</kbd></dt><dd>Repeat this step or all steps</dd></div>
 						<div><dt><kbd>M</kbd></dt><dd>Mirror on / off</dd></div>
 						<div><dt><kbd>U</kbd></dt><dd>Sound on / off</dd></div>
 						<div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Speed 0.25×, 0.5×, 0.75×, 1×</dd></div>

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -22,7 +23,10 @@ export default defineConfig({
     defaultProps: {
       showLineNumbers: false    }
   }), 
-  mdx(), sitemap(), icon(),
+  mdx(), sitemap(),
+  // A full path, so the dev server sees new icons in src/icons on Windows too
+  // (with the default relative path, astro-icon watches C:\C:\... and misses them).
+  icon({ iconDir: fileURLToPath(new URL('./src/icons', import.meta.url)) }),
   // Writes the service worker of each installable tool (src/data/tools.yaml).
   toolApps()]
 });

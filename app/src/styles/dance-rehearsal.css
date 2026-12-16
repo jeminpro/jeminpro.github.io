@@ -1201,60 +1201,176 @@ body.dr-practice-lock {
 	background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
 }
 
+/* Practice controls: translucent "glass" pills. A round button on its own (✕) is
+   a small pill; the steps share one pill; the options are pills with a label under
+   them. Something switched on (Mirror, repeat all) turns into a white chip. */
+.dr-pui {
+	--dr-glass: rgba(40, 40, 44, 0.62);
+	--dr-glass-hover: rgba(70, 70, 76, 0.72);
+	--dr-glass-edge: rgba(255, 255, 255, 0.1);
+	--dr-pill-w: calc(var(--dr-tap) + 0.5rem);
+}
+
+.dr-pbtn,
+.dr-pctl-face,
+.dr-ppill {
+	border: 1px solid var(--dr-glass-edge);
+	background: var(--dr-glass);
+	-webkit-backdrop-filter: blur(14px) saturate(1.4);
+	backdrop-filter: blur(14px) saturate(1.4);
+	color: #fff;
+}
+
 .dr-pbtn {
+	position: relative;
 	display: grid;
 	place-items: center;
 	flex: none;
 	width: var(--dr-tap);
 	height: var(--dr-tap);
 	padding: 0;
-	border: 0;
 	border-radius: 50%;
-	background: rgba(0, 0, 0, 0.45);
-	color: #fff;
 	font-size: 1.1rem;
 }
 
-.dr-pbtn:hover {
-	background: rgba(0, 0, 0, 0.7);
-}
-
-.dr-pbtn[aria-pressed="true"] {
-	background: var(--brand);
-	color: var(--brand-contrast);
+.dr-pbtn:hover,
+.dr-pctl:hover .dr-pctl-face {
+	background: var(--dr-glass-hover);
 }
 
 .dr-pbtn:focus-visible,
+.dr-pctl:focus-visible .dr-pctl-face,
 .dr-pui-play:focus-visible {
 	outline: 3px solid #fff;
 	outline-offset: 2px;
 }
 
+.dr-pbtn[aria-pressed="true"],
+.dr-pctl[aria-pressed="true"] .dr-pctl-face {
+	border-color: #fff;
+	background: #fff;
+	color: #111;
+}
+
 .dr-pbtn-num,
-.dr-pbtn-text {
+.dr-pctl-text {
 	font-weight: 700;
 	font-size: 1rem;
 	font-variant-numeric: tabular-nums;
 }
 
-.dr-pbtn-text {
-	width: auto;
-	min-width: var(--dr-tap);
-	padding: 0 0.6rem;
-	border-radius: 22px;
+/* The step pill: its buttons sit inside it without their own background. */
+.dr-ppill {
+	display: flex;
+	align-items: center;
+	padding: 0.25rem;
+	border-radius: 999px;
+}
+
+.dr-ppill .dr-pbtn {
+	border-color: transparent;
+	background: transparent;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.dr-ppill .dr-pbtn:hover {
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.dr-ppill .dr-pbtn[aria-pressed="true"] {
+	background: #fff;
+}
+
+.dr-pbtn-num {
+	font-size: 1.15rem;
+}
+
+.dr-ppill-sep {
+	flex: none;
+	width: 1px;
+	height: 1.4rem;
+	margin: 0 0.15rem;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+/* The mirror icon is drawn in lines, so it's a little bigger to match the solid icons. */
+.dr-icon-mirror {
+	width: 1.35em;
+	height: 1.35em;
+}
+
+/* Repeat: a small "1" on the icon while it loops this step only. */
+.dr-repeat-one {
+	position: absolute;
+	top: 7px;
+	right: 6px;
+	display: grid;
+	place-items: center;
+	min-width: 15px;
+	height: 15px;
+	padding: 0 3px;
+	border-radius: 8px;
+	background: #fff;
+	color: #111;
+	font-weight: 700;
+	font-size: 0.65rem;
+	line-height: 1;
+}
+
+.dr-repeat[aria-pressed="true"] .dr-repeat-one {
+	display: none;
+}
+
+/* A labelled option: the pill is the face, the word sits under it. */
+.dr-pctl {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #fff;
+}
+
+.dr-pctl-face {
+	display: grid;
+	place-items: center;
+	width: var(--dr-tap);
+	height: var(--dr-tap);
+	border-radius: 50%;
+	font-size: 1.1rem;
+}
+
+.dr-plabel {
+	font-weight: 500;
+	font-size: 0.7rem;
+	line-height: 1;
+	letter-spacing: 0.01em;
+	color: rgba(255, 255, 255, 0.82);
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+	white-space: nowrap;
+}
+
+.dr-pctl-steps {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.3rem;
 }
 
 .dr-pui-group,
-.dr-pui-steps,
 .dr-pui-opts {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: 0.5rem;
 }
 
-/* Bar layout (black bars above and below, or none): controls along the bottom. */
+/* Bar layout (black bars above and below, or none): controls along the bottom, no labels. */
 .dr-video-wrap[data-layout="bar"] .dr-pui-bottom {
-	padding-bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--dr-tap) + 0.4rem);
+	padding-bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--dr-tap) + 0.9rem);
 }
 
 .dr-video-wrap[data-layout="bar"] .dr-pui-group {
@@ -1265,51 +1381,69 @@ body.dr-practice-lock {
 	justify-content: space-between;
 }
 
+.dr-video-wrap[data-layout="bar"] .dr-plabel {
+	display: none;
+}
+
+.dr-video-wrap[data-layout="bar"] .dr-ppill {
+	padding-block: 0;
+}
+
 /* Rail layout (black bars at the sides): a column down the right-hand side. */
 .dr-video-wrap[data-layout="rail"] .dr-pui-group {
 	position: absolute;
 	right: max(1rem, env(safe-area-inset-right));
 	top: 50%;
 	flex-direction: column;
-	gap: 1rem;
+	gap: 1.1rem;
 	transform: translateY(-50%);
 }
 
-.dr-video-wrap[data-layout="rail"] .dr-pui-steps,
 .dr-video-wrap[data-layout="rail"] .dr-pui-opts {
 	flex-direction: column;
+	gap: 0.8rem;
 }
 
-/* Short screens (a phone on its side): the rail becomes two columns, steps beside options. */
+.dr-video-wrap[data-layout="rail"] .dr-ppill {
+	flex-direction: column;
+	width: var(--dr-pill-w);
+}
+
+.dr-video-wrap[data-layout="rail"] .dr-ppill-sep {
+	width: 1.4rem;
+	height: 1px;
+	margin: 0.15rem 0;
+}
+
+/* Short screens (a phone on its side): the rail becomes two columns, steps beside
+   options, and the labels go to save height. */
 @media (max-height: 520px) {
 	.dr-video-wrap[data-layout="rail"] .dr-pui-group {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.6rem;
 	}
 
 	.dr-video-wrap[data-layout="rail"] .dr-pui-opts {
-		gap: 0.3rem;
+		gap: 0.4rem;
+	}
+
+	.dr-video-wrap[data-layout="rail"] .dr-plabel {
+		display: none;
 	}
 
 	.dr-video-wrap[data-layout="rail"] .dr-pop {
-		right: calc(max(1rem, env(safe-area-inset-right)) + 2 * var(--dr-tap) + 1.25rem);
+		right: calc(max(1rem, env(safe-area-inset-right)) + var(--dr-pill-w) + var(--dr-tap) + 1.4rem);
 	}
 }
 
 @media (max-width: 400px) {
-	.dr-video-wrap[data-layout="bar"] .dr-pbtn {
+	.dr-video-wrap[data-layout="bar"] :is(.dr-pbtn, .dr-pctl-face) {
 		width: 40px;
 		height: 40px;
 	}
 
-	.dr-video-wrap[data-layout="bar"] .dr-pbtn-text {
-		width: auto;
-		min-width: 40px;
-		padding-inline: 0.45rem;
-	}
-
-	.dr-video-wrap[data-layout="bar"] :is(.dr-pui-group, .dr-pui-steps, .dr-pui-opts) {
+	.dr-video-wrap[data-layout="bar"] :is(.dr-pui-group, .dr-pui-opts) {
 		gap: 0.25rem;
 	}
 }
@@ -1418,7 +1552,7 @@ body.dr-practice-lock {
 }
 
 .dr-video-wrap[data-layout="bar"] .dr-pop {
-	bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--dr-tap) + 0.6rem);
+	bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--dr-tap) + 0.9rem);
 	right: max(0.75rem, env(safe-area-inset-right));
 }
 
@@ -1429,8 +1563,18 @@ body.dr-practice-lock {
 
 .dr-video-wrap[data-layout="rail"] .dr-pop {
 	top: 50%;
-	right: calc(max(1rem, env(safe-area-inset-right)) + var(--dr-tap) + 0.75rem);
+	right: calc(max(1rem, env(safe-area-inset-right)) + var(--dr-pill-w) + 0.75rem);
 	transform: translateY(-50%);
+}
+
+/* "All steps" above the step numbers: the same mode as the repeat button. */
+.dr-pop-all {
+	margin-bottom: 0.25rem;
+}
+
+.dr-pui .dr-pop-all[aria-pressed="true"] {
+	background: #fff;
+	color: #111;
 }
 
 .dr-pop-steps {

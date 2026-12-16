@@ -1,0 +1,6 @@
+<!-- Mirror: two shapes flipped across a line. Tabler Icons "flip-vertical" (MIT). -->
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+	<path d="M12 3v18" />
+	<path d="M16 7v10h5l-5 -10" />
+	<path d="M8 7v10h-5l5 -10" />
+</svg>
