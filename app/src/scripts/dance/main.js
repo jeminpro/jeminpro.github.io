@@ -30,7 +30,7 @@ import {
 import { createIconFactory, createToaster, renderChips, renderCuts, renderDanceList, renderSegments, stepColor, thumbRatios } from "./ui.js";
 import { bindKeyboard } from "./keyboard.js";
 import { toolShell } from "../tool-shell.js";
-import { clamp, debounce, formatLength, formatTime, waitForEvent } from "./util.js";
+import { clamp, debounce, formatLength, formatTime, isBlackImage, isBlackPicture, waitForEvent, waitForFrame } from "./util.js";
 
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const SAMPLE_JSON = "/tools/dance-rehearsal/sample-dance.json";
@@ -197,6 +197,7 @@ export function initDanceRehearsal(root) {
 		dragging: null,
 		filePurpose: "add",
 		preloaded: null,
+		needsThumb: false, // the open dance has no usable thumbnail yet: take one from the video when it shows a frame
 	};
 
 	const store = createStepStore((reason) => {
@@ -371,6 +372,7 @@ export function initDanceRehearsal(root) {
 
 	async function renderLibrary() {
 		const dances = await allDances();
+		await Promise.all(dances.map(dropBlackThumb));
 		const ratios = await thumbRatios(dances);
 		state.libraryCleanup?.();
 		state.libraryCleanup = renderDanceList(dom.danceList, dances, icon, ratios, dom.addCard);
@@ -398,23 +400,65 @@ export function initDanceRehearsal(root) {
 
 	// ---------- Adding a dance ----------
 
-	async function captureThumb() {
+	/** The frame on screen as a small JPEG, or null if there's no real picture yet (iOS gives black). */
+	async function grabFrame() {
+		if (!video.videoWidth || !video.videoHeight || video.readyState < 2 || video.seeking) return null;
+		const scale = 480 / Math.max(video.videoWidth, video.videoHeight);
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.round(video.videoWidth * scale) || 480;
+		canvas.height = Math.round(video.videoHeight * scale) || 270;
 		try {
-			const target = Math.min(1.5, (video.duration || 3) / 3);
-			video.currentTime = target;
-			await waitForEvent(video, "seeked", 3000);
-			const scale = 480 / Math.max(video.videoWidth, video.videoHeight, 1);
-			const w = Math.round(video.videoWidth * scale) || 480;
-			const h = Math.round(video.videoHeight * scale) || 270;
-			const canvas = document.createElement("canvas");
-			canvas.width = w;
-			canvas.height = h;
-			canvas.getContext("2d").drawImage(video, 0, 0, w, h);
-			const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.72));
-			video.currentTime = 0;
-			return blob;
+			canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
 		} catch {
 			return null;
+		}
+		if (isBlackPicture(canvas)) return null;
+		return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.72));
+	}
+
+	/** A thumbnail from a moment into a just-added video. Null if the browser won't give one yet. */
+	async function captureThumb() {
+		try {
+			video.currentTime = Math.min(1.5, (video.duration || 3) / 3);
+			// An earlier seek (the load's first-frame nudge) can land first: wait for this one.
+			await waitForEvent(video, "seeked", 3000);
+			if (video.seeking) await waitForEvent(video, "seeked", 3000);
+			if (video.readyState < 2) await waitForEvent(video, "canplay", 1500);
+			await waitForFrame(video);
+			return await grabFrame();
+		} catch {
+			return null;
+		} finally {
+			video.currentTime = 0;
+		}
+	}
+
+	/**
+	 * A black thumbnail (saved by an earlier version on iPhone) goes, so the card shows
+	 * the video icon until a real frame replaces it.
+	 */
+	async function dropBlackThumb(dance) {
+		if (!(await isBlackImage(dance.thumb))) return false;
+		dance.thumb = null;
+		if (typeof dance.id === "number") await saveDance(dance);
+		return true;
+	}
+
+	/** Give the open dance a thumbnail from what the video is showing, once it shows a real frame. */
+	let thumbBusy = false;
+	async function fixThumb() {
+		const dance = state.dance;
+		if (!dance || !state.needsThumb || !state.videoReady || thumbBusy) return;
+		thumbBusy = true;
+		try {
+			const blob = await grabFrame();
+			if (blob && state.dance === dance && state.needsThumb) {
+				dance.thumb = blob;
+				state.needsThumb = false;
+				scheduleSave();
+			}
+		} finally {
+			thumbBusy = false;
 		}
 	}
 
@@ -618,6 +662,15 @@ export function initDanceRehearsal(root) {
 		}
 
 		state.videoReady = true;
+		state.needsThumb = !(dance.thumb instanceof Blob);
+		if (!state.needsThumb) {
+			dropBlackThumb(dance).then((dropped) => {
+				if (dropped && state.dance === dance) {
+					state.needsThumb = true;
+					fixThumb();
+				}
+			});
+		}
 		applyVideoShape();
 		applyPrefsToVideo();
 		dom.seek.max = String(duration);
@@ -1617,9 +1670,13 @@ export function initDanceRehearsal(root) {
 		renderStatus();
 		saveResume();
 	});
-	video.addEventListener("seeked", updateTime);
+	video.addEventListener("seeked", () => {
+		updateTime();
+		waitForFrame(video).then(fixThumb);
+	});
 	let lastResumeSave = 0;
 	video.addEventListener("timeupdate", () => {
+		fixThumb();
 		if (video.paused) updateTime();
 		else if (Date.now() - lastResumeSave > 3000) {
 			lastResumeSave = Date.now();
