@@ -171,6 +171,8 @@ export function initDanceRehearsal(root) {
 	const player = createPlayer(dom.video);
 	const prefs = sanitizePrefs(loadPrefs(DEFAULT_PREFS));
 	const video = dom.video;
+	// The page's own title, which also says what the tool does (for search): the library keeps it.
+	const libraryTitle = document.title;
 
 	const state = {
 		view: "loading",
@@ -363,7 +365,7 @@ export function initDanceRehearsal(root) {
 	async function showLibrary() {
 		if (state.dance) leaveDance();
 		setView("library");
-		document.title = "Dance Rehearsal";
+		document.title = libraryTitle;
 		await renderLibrary();
 	}
 

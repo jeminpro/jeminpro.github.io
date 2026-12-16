@@ -13,15 +13,92 @@ const jsIcons = {
 	video: "film",
 	check: "check",
 };
+
+// Search and sharing. The title is the browser tab and the Google result; the
+// bar still says "Dance Rehearsal". main.js puts this title back on the library.
+const pageTitle = "Dance Rehearsal: Slow, Loop & Mirror Dance Videos";
+const pageDescription =
+	"Learn any dance step by step. Split a video into moves, then loop each one slowed down and mirrored. Free, works offline, and your videos stay on your device.";
+const pageUrl = new URL("/tools/dance-rehearsal/", Astro.site).href;
+
+// The questions at the foot of the library, also given to search engines as FAQ
+// data below. Plain text: each answer is used as it is in both places.
+const faq = [
+	{
+		q: "How do I slow down a dance video?",
+		a: "Add the video and split it into steps, then tap Practise and choose a speed: 0.75×, 0.5× or 0.25×. The step keeps looping at that speed until you change it.",
+	},
+	{
+		q: "How do I mirror a dance video?",
+		a: "Turn on Mirror, or press M. The video flips left to right, so when the dancer faces you their moves match yours, like following a teacher in a mirror.",
+	},
+	{
+		q: "Can I use a TikTok, Instagram or YouTube video?",
+		a: "Yes, if the video is saved on your phone or computer. Dance Rehearsal opens video files from your device; it can't open a link.",
+	},
+	{
+		q: "Are my videos uploaded anywhere?",
+		a: "No. Your videos and steps are saved in this browser on this device, and nothing is sent to a server. To carry your steps to another device, use Export steps.",
+	},
+	{
+		q: "Does it work on iPhone, Android and offline?",
+		a: "Yes. It runs in the browser on iPhone, iPad, Android, Mac and Windows. Install it as an app (on iPhone: Share, then Add to Home Screen) and it opens without an internet connection.",
+	},
+	{
+		q: "Is it free?",
+		a: "Yes. It's free, and there's no account to make.",
+	},
+];
+
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "WebApplication",
+			name: "Dance Rehearsal",
+			url: pageUrl,
+			description: pageDescription,
+			image: new URL("og.png", pageUrl).href,
+			applicationCategory: "MultimediaApplication",
+			operatingSystem: "Any",
+			browserRequirements: "Requires a modern web browser",
+			isAccessibleForFree: true,
+			offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+			featureList: [
+				"Split a dance video into steps",
+				"Loop one step or all steps",
+				"Slow down to 0.75×, 0.5× or 0.25×",
+				"Mirror the video",
+				"Notes on each step",
+				"Works offline; videos stay on your device",
+			],
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name: "Home", item: new URL("/", Astro.site).href },
+				{ "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools/", Astro.site).href },
+				{ "@type": "ListItem", position: 3, name: "Dance Rehearsal", item: pageUrl },
+			],
+		},
+		{
+			"@type": "FAQPage",
+			mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+		},
+	],
+};
 ---
 
 <ToolLayout
-	title="Dance Rehearsal"
-	description="Learn a dance step by step: split a video into steps, then loop each one slowed down and mirrored. Your videos stay on your device."
+	title={pageTitle}
+	tool="Dance Rehearsal"
+	description={pageDescription}
 	class="dr"
 	data-dr
 	data-view="loading"
 >
+	<script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
 	<!-- Bar: the open dance's name, after "Tools / Dance Rehearsal". Tap it to rename. -->
 	<li slot="trail" class="tb-crumb tb-crumb-sub" data-dance-only hidden>
 		<h1 class="dr-dance-name" id="dr-dance-name">
@@ -76,38 +153,67 @@ const jsIcons = {
 		<section class="dr-library" data-library aria-labelledby="dr-title">
 			<h1 id="dr-title" class="sr-only">Dance Rehearsal</h1>
 
-			<div class="dr-welcome" data-welcome hidden>
-				<Icon name="fa6-solid:film" class="dr-welcome-icon" aria-hidden="true" />
-				<h2>Start with a dance video</h2>
-				<p>Pick a video from your phone or computer. It's saved on this device, so it's here next time.</p>
-				<div class="dr-welcome-actions">
-					<button type="button" class="dr-btn dr-btn-primary dr-btn-xl" data-action="choose">
-						<Icon name="fa6-solid:folder-open" aria-hidden="true" /> Choose video
-					</button>
-					<button type="button" class="dr-btn dr-btn-xl dr-btn-outline" data-action="sample">
+			<!-- At least a screen tall, so the About section below starts under the fold. -->
+			<div class="dr-library-main">
+				<div class="dr-welcome" data-welcome hidden>
+					<Icon name="fa6-solid:film" class="dr-welcome-icon" aria-hidden="true" />
+					<h2>Learn any dance, step by step</h2>
+					<p>Split a dance video into steps, then loop each one slowed down and mirrored.</p>
+					<div class="dr-welcome-actions">
+						<button type="button" class="dr-btn dr-btn-primary dr-btn-xl" data-action="choose">
+							<Icon name="fa6-solid:folder-open" aria-hidden="true" /> Choose video
+						</button>
+						<button type="button" class="dr-btn dr-btn-xl dr-btn-outline" data-action="sample">
+							<Icon name="fa6-solid:wand-magic-sparkles" aria-hidden="true" /> <span data-sample-label>Try a sample dance</span>
+						</button>
+					</div>
+					<p class="dr-drop-hint">You can also drag a video file here.</p>
+					<ul class="dr-welcome-points">
+						<li><Icon name="fa6-solid:repeat" aria-hidden="true" />Loop each step</li>
+						<li><Icon name="edit/speed" aria-hidden="true" />Slow it down</li>
+						<li><Icon name="mirror" aria-hidden="true" />Mirror it</li>
+						<li><Icon name="fa6-solid:shield-halved" aria-hidden="true" />Videos stay on your device</li>
+					</ul>
+				</div>
+
+				<div class="dr-shelf" data-shelf hidden>
+					<h2 class="sr-only">Your dances</h2>
+					<ul class="dr-dance-list" data-dance-list>
+						<li class="dr-add-card" data-add-card>
+							<button type="button" class="dr-add-open" data-action="choose">
+								<span class="dr-add-icon"><Icon name="fa6-solid:plus" aria-hidden="true" /></span>
+								<span class="dr-add-label">Add a dance</span>
+							</button>
+						</li>
+					</ul>
+					<button type="button" class="dr-btn dr-btn-ghost dr-sample-link" data-action="sample" data-sample-extra hidden>
 						<Icon name="fa6-solid:wand-magic-sparkles" aria-hidden="true" /> <span data-sample-label>Try a sample dance</span>
 					</button>
 				</div>
-				<p class="dr-drop-hint">You can also drag a video file here.</p>
+
+				<p class="dr-alert" data-library-error role="alert" hidden></p>
+				<p class="dr-hint dr-hint-warn" data-storage-note hidden>This browser isn't letting the page save (for example in private browsing). Your dance works until you close the page, but won't be here next time.</p>
 			</div>
 
-			<div class="dr-shelf" data-shelf hidden>
-				<h2 class="sr-only">Your dances</h2>
-				<ul class="dr-dance-list" data-dance-list>
-					<li class="dr-add-card" data-add-card>
-						<button type="button" class="dr-add-open" data-action="choose">
-							<span class="dr-add-icon"><Icon name="fa6-solid:plus" aria-hidden="true" /></span>
-							<span class="dr-add-label">Add a dance</span>
-						</button>
-					</li>
-				</ul>
-				<button type="button" class="dr-btn dr-btn-ghost dr-sample-link" data-action="sample" data-sample-extra hidden>
-					<Icon name="fa6-solid:wand-magic-sparkles" aria-hidden="true" /> <span data-sample-label>Try a sample dance</span>
-				</button>
-			</div>
+			<!-- About: for search engines and the curious, under the fold and only on the
+			     library. Plain HTML (not filled in by the script), so it's there without JavaScript. -->
+			<section class="dr-about" aria-labelledby="dr-about-title">
+				<h2 id="dr-about-title">Learn a dance from any video</h2>
+				<p>Dance Rehearsal is a free practice tool for learning choreography from a video: a TikTok or k-pop dance, a recording of your dance class, a wedding first dance. Split the video into steps, then loop one step at a time, slowed down and mirrored, until you've got it. Add a note to a step, skip the intro, and switch to looping all the steps once you're ready to run the whole routine.</p>
+				<p>It runs in your browser on a phone, tablet or computer, and you can install it as an app that works offline. Your videos are never uploaded.</p>
 
-			<p class="dr-alert" data-library-error role="alert" hidden></p>
-			<p class="dr-hint dr-hint-warn" data-storage-note hidden>This browser isn't letting the page save (for example in private browsing). Your dance works until you close the page, but won't be here next time.</p>
+				<h2 class="dr-about-faq-title">Questions</h2>
+				<div class="dr-faq">
+					{
+						faq.map(({ q, a }) => (
+							<details>
+								<summary>{q}</summary>
+								<p>{a}</p>
+							</details>
+						))
+					}
+				</div>
+			</section>
 		</section>
 
 		<!-- ============ One dance: the setup page ============ -->

@@ -233,6 +233,113 @@
 	}
 }
 
+/* What the tool does, in a few quiet words under the buttons. */
+.dr-welcome-points {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.4rem 1.25rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+	color: var(--text-muted);
+	font-size: 0.88rem;
+}
+
+.dr-welcome-points li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.dr-welcome-points [data-icon] {
+	flex: none;
+	font-size: 1rem;
+	color: var(--text-faint);
+}
+
+/* The tool fills the first screen; the About section waits below it. */
+.dr-library-main {
+	min-height: calc(100vh - var(--tool-bar-h) - 2.5rem);
+	min-height: calc(100svh - var(--tool-bar-h) - 2.5rem);
+}
+
+/* ---------- About (library only, under the fold) ---------- */
+
+.dr-about {
+	max-width: 46rem;
+	margin: 2rem auto 0;
+	padding-top: 2rem;
+	border-top: 1px solid var(--border);
+	color: var(--text-muted);
+	font-size: 0.95rem;
+	line-height: 1.65;
+}
+
+.dr .dr-about h2 {
+	margin-bottom: 0.6rem;
+	color: var(--text);
+	font-size: 1.15rem;
+}
+
+.dr-about p {
+	margin: 0 0 0.85rem;
+}
+
+.dr .dr-about .dr-about-faq-title {
+	margin: 2rem 0 0.5rem;
+	color: var(--text-muted);
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.dr-faq details {
+	border-bottom: 1px solid var(--border);
+}
+
+.dr-faq summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.75rem 0;
+	color: var(--text);
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+}
+
+.dr-faq summary::-webkit-details-marker {
+	display: none;
+}
+
+/* A chevron that turns when the answer opens. */
+.dr-faq summary::after {
+	content: "";
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-right: 0.25rem;
+	border-right: 2px solid var(--text-faint);
+	border-bottom: 2px solid var(--text-faint);
+	transform: translateY(-0.15rem) rotate(45deg);
+	transition: transform var(--transition-fast);
+}
+
+.dr-faq details[open] summary::after {
+	transform: translateY(0.1rem) rotate(-135deg);
+}
+
+.dr-faq summary:hover {
+	color: var(--brand);
+}
+
+.dr-faq details p {
+	margin: 0 0 0.9rem;
+}
+
 .dr.is-dragover .dr-welcome,
 .dr.is-dragover .dr-shelf {
 	border-color: var(--brand);

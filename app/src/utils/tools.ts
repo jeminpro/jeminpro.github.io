@@ -16,6 +16,8 @@ export interface Tool {
 	name: string;
 	/** The tool's page, ending in "/". */
 	path: string;
+	/** One short sentence: the card on /tools, the share image and the app manifest. */
+	description: string;
 	image: string;
 	/** Present when the tool can be installed as an app of its own. */
 	app?: ToolApp;
@@ -57,6 +59,12 @@ export function getInstallableTools(): InstallableTool[] {
 			const slug = toolSlug(tool);
 			return { ...tool, slug, scope: `/tools/${slug}/` };
 		});
+}
+
+/** The tool whose page is at this pathname, with or without the trailing slash. */
+export function findTool(pathname: string) {
+	const normal = pathname.endsWith("/") ? pathname : `${pathname}/`;
+	return getTools().find((tool) => tool.path === normal);
 }
 
 /** The installable tool whose page is at this pathname, with or without the trailing slash. */

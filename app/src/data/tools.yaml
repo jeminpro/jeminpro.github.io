@@ -1,6 +1,8 @@
 # Tools listed on /tools. Add an entry here to show a new tool card.
 # path: the tool's page, ending in "/" (a tool's installable app is scoped to
 #   that folder, and /tools/x does not count as inside /tools/x/).
+# description: one short sentence, shown on the tool's card, in its share image
+#   (/tools/x/og.png) and in its app manifest.
 # image: file name (without extension) of a black-on-transparent PNG or SVG in
 #   src/assets/tools/. It is drawn in the theme's text colour, so it works in dark mode.
 # app (optional): makes the tool installable as an app of its own that works
@@ -9,6 +11,7 @@
 tools:
   - name: Dance Rehearsal
     path: /tools/dance-rehearsal/
+    description: Slow down, loop and mirror any dance video, one step at a time.
     image: dance-rehearsal
     app:
       short_name: Rehearsal

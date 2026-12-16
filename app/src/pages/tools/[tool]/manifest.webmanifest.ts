@@ -24,6 +24,7 @@ export const GET: APIRoute = ({ props }) => {
 		id: tool.scope,
 		name: tool.name,
 		short_name: tool.app.short_name,
+		description: tool.description,
 		start_url: tool.scope,
 		scope: tool.scope,
 		display: "standalone",

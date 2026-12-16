@@ -8,6 +8,10 @@
 //   with toolShell().setSubPage() from scripts/tool-shell.js.
 // - slot "trail": extra breadcrumb items, each an <li class="tb-crumb tb-crumb-sub">.
 // - slot "actions": the tool's own buttons, on the right of the bar.
+// - slot "head": extra tags for <head>, such as the tool's structured data.
+// - title is the browser tab and the search result, so it can say more than
+//   the tool's name; the bar shows `tool`. A tool in src/data/tools.yaml
+//   shares as its generated image, /tools/<name>/og.png.
 // - Any other attributes (class, data-*) go on the element that wraps the bar
 //   and the page, so a tool's script can treat both as one root.
 // - A tool with `app` in src/data/tools.yaml can be installed as an app of its
@@ -19,18 +23,28 @@ import BaseHead from "../components/BaseHead.astro";
 import LogoMark from "../components/Nav/LogoMark.astro";
 import { Icon } from "astro-icon/components";
 import { SITE_TITLE } from "../consts";
-import { findInstallableTool } from "../utils/tools";
+import { findInstallableTool, findTool } from "../utils/tools";
 
 interface Props {
 	title: string;
 	description?: string;
 	/** The tool's name, shown in the bar. Defaults to the page title. */
 	tool?: string;
+	/** The share image. Defaults to the tool's generated one (pages/tools/[tool]/og.png.ts). */
+	image?: string;
 	class?: string;
 	[attr: string]: unknown;
 }
 
-const { title, description, tool = title, class: className, ...attrs } = Astro.props;
+const listed = findTool(Astro.url.pathname);
+const {
+	title,
+	description,
+	tool = title,
+	image = listed ? `${listed.path}og.png` : undefined,
+	class: className,
+	...attrs
+} = Astro.props;
 // With the trailing slash: an installed tool's app covers /tools/x/ and not /tools/x.
 const toolPath = Astro.url.pathname.replace(/\/?$/, "/");
 const hasActions = Astro.slots.has("actions");
@@ -39,7 +53,8 @@ const app = findInstallableTool(Astro.url.pathname);
 
 <html lang="en">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={image} />
+		<slot name="head" />
 		{
 			app && (
 				<>

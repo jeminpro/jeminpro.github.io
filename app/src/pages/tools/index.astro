@@ -12,7 +12,7 @@ const artFor = (name: string) =>
 	Object.entries(art).find(([path]) => path.replace(/^.*\/|\.\w+$/g, "") === name)?.[1].src ?? "";
 ---
 
-<Layout title="Tools" description="Small, free tools that run in your browser" isMainLarge={true}>
+<Layout title="Free Browser Tools" description="Small, free tools that run in your browser, with nothing to sign up for. Your files stay on your device." isMainLarge={true}>
 	<header class="tools-intro">
 		<h1>Tools</h1>
 	</header>
@@ -25,7 +25,10 @@ const artFor = (name: string) =>
 						<span class="tool-art" aria-hidden="true">
 							<span class="tool-art-icon" style={`--art: url("${artFor(tool.image)}")`} />
 						</span>
-						<span class="tool-name">{tool.name}</span>
+						<span class="tool-text">
+							<span class="tool-name">{tool.name}</span>
+							<span class="tool-desc">{tool.description}</span>
+						</span>
 					</a>
 				</li>
 			))
@@ -94,12 +97,24 @@ const artFor = (name: string) =>
 		mask: var(--art) center / contain no-repeat;
 	}
 
-	.tool-name {
+	.tool-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
 		padding: 0 0.5rem;
+	}
+
+	.tool-name {
 		font-family: var(--font-display);
 		font-weight: 600;
 		font-size: 1.2rem;
 		line-height: 1.3;
+	}
+
+	.tool-desc {
+		color: var(--text-muted);
+		font-size: 0.92rem;
+		line-height: 1.45;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
