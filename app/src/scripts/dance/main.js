@@ -35,6 +35,8 @@ import { clamp, debounce, formatLength, formatTime, waitForEvent } from "./util.
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const SAMPLE_JSON = "/tools/dance-rehearsal/sample-dance.json";
 const UNSUPPORTED = "This video format isn't supported by your browser. Try an MP4 (H.264) file.";
+/** Two clicks or taps on the setup video this close together (ms) open practice. */
+const DOUBLE_TAP_MS = 300;
 const DEFAULT_PREFS = { speed: 1, mirror: true, muted: false };
 
 function sanitizePrefs(prefs) {
@@ -1610,8 +1612,19 @@ export function initDanceRehearsal(root) {
 		dom.playError.textContent = UNSUPPORTED;
 		dom.playError.hidden = false;
 	});
-	// Setup: clicking the video plays and pauses. Practice handles taps itself (practice.js).
-	video.addEventListener("click", () => !state.practising && togglePlay());
+	// Setup: clicking the video plays and pauses, and a double click or double tap
+	// opens practice (which starts playing on its own, so the first click's toggle
+	// doesn't matter). Practice handles taps itself (practice.js).
+	let lastVideoClick = -Infinity;
+	video.addEventListener("click", (event) => {
+		if (state.practising) return;
+		if (event.timeStamp - lastVideoClick < DOUBLE_TAP_MS) {
+			lastVideoClick = -Infinity;
+			return openPractice(); // inside the click, so practice can go full screen
+		}
+		lastVideoClick = event.timeStamp;
+		togglePlay();
+	});
 
 	// Setup seek bar
 	dom.seek.addEventListener("pointerdown", () => (state.scrubbing = true));

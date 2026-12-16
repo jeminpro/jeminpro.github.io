@@ -728,6 +728,7 @@
 	object-fit: contain;
 	background: #000;
 	cursor: pointer;
+	touch-action: manipulation; /* a double tap opens practice instead of zooming */
 }
 
 /* Mirror is for practising; the setup page shows the video the right way round. */
