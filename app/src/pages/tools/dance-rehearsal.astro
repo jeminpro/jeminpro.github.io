@@ -350,6 +350,13 @@ const structuredData = {
 						</div>
 					</div>
 
+					<!-- Small times just above the track: the playhead on the left, the length on
+					     the right, and between them what an edit button would do, while you hover it. -->
+					<div class="dr-times">
+						<span class="dr-time-now" data-current-time>0:00.0</span>
+						<span class="dr-edit-caption" data-edit-caption></span>
+						<span class="dr-time-total" data-total-time>0:00.0</span>
+					</div>
 					<div class="dr-seek">
 						<div class="dr-seek-track" aria-hidden="true">
 							<div class="dr-seek-segments" data-seek-segments></div>
@@ -359,11 +366,6 @@ const structuredData = {
 						<input type="range" class="dr-seek-input" min="0" max="0" step="any" value="0" data-seek aria-label="Seek" />
 					</div>
 					<div class="dr-cuts" data-cuts aria-label="Step cuts"></div>
-					<div class="dr-times">
-						<span data-current-time>0:00.0</span>
-						<span class="dr-now-step" data-now-step></span>
-						<span data-total-time>0:00.0</span>
-					</div>
 
 					<div class="dr-transport">
 						<div class="dr-jog" role="group" aria-label="Play and move the playhead">

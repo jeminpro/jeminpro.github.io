@@ -126,7 +126,7 @@ export function initDanceRehearsal(root) {
 		cuts: $("[data-cuts]"),
 		currentTime: $("[data-current-time]"),
 		totalTime: $("[data-total-time]"),
-		nowStep: $("[data-now-step]"),
+		editCaption: $("[data-edit-caption]"),
 		setupSpeedPop: $("[data-setup-speed]"),
 		chips: $("[data-chips]"),
 		strip: $("[data-strip]"),
@@ -1324,9 +1324,8 @@ export function initDanceRehearsal(root) {
 		// Fade the marker that would move or go away.
 		dom.cuts.querySelectorAll(".dr-cut").forEach((cut) => cut.classList.toggle("is-going", Number(cut.dataset.cut) === info.fade));
 		state.editPreview = true;
-		dom.nowStep.textContent = info.text;
-		dom.nowStep.classList.add("is-preview");
-		dom.nowStep.classList.toggle("is-invalid", !!info.invalid);
+		dom.editCaption.textContent = info.text;
+		dom.editCaption.classList.toggle("is-invalid", !!info.invalid);
 	}
 
 	function hideEditPreview() {
@@ -1334,7 +1333,8 @@ export function initDanceRehearsal(root) {
 		state.editPreview = false;
 		dom.seekPreview.replaceChildren();
 		dom.cuts.querySelectorAll(".is-going").forEach((cut) => cut.classList.remove("is-going"));
-		dom.nowStep.classList.remove("is-preview", "is-invalid");
+		dom.editCaption.textContent = "";
+		dom.editCaption.classList.remove("is-invalid");
 		updateTime();
 	}
 
@@ -1493,7 +1493,6 @@ export function initDanceRehearsal(root) {
 		if (!steps().length || state.view !== "dance") return;
 		if (state.practising) return renderPracticeNow();
 		const under = store.indexAt(t);
-		if (!state.editPreview) dom.nowStep.textContent = label(under);
 		if (under !== renderedCurrent && !state.dragging && document.activeElement !== dom.note) renderSetup();
 	}
 
