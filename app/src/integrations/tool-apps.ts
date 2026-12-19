@@ -91,9 +91,10 @@ function refsInCss(css: string, from: string) {
 }
 
 function refsInJs(js: string, from: string) {
-	// Static and dynamic imports between chunks ("./x.js"), and absolute asset paths.
-	const imports = [...js.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g)].map((m) => m[1]);
-	const paths = [...js.matchAll(/["'](\/_astro\/[^"']+)["']/g)].map((m) => m[1]);
+	// Static and dynamic imports between chunks ("./x.js"), and absolute asset
+	// paths. Vite may quote with backticks: a worker is new URL(`/_astro/…`).
+	const imports = [...js.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);
+	const paths = [...js.matchAll(/["'`](\/_astro\/[^"'`]+)["'`]/g)].map((m) => m[1]).filter((ref) => !ref.endsWith("/"));
 	return [...imports, ...paths].map((ref) => sitePath(ref, from)).filter((ref): ref is string => ref !== null);
 }
 

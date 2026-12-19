@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 240" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+	<!-- Curly braces around a little tree: JSON, shown as a tree. -->
+	<path d="M60 28c-22 0-30 10-30 30v34c0 14-8 22-22 28 14 6 22 14 22 28v34c0 20 8 30 30 30" stroke-width="18"/>
+	<path d="M196 28c22 0 30 10 30 30v34c0 14 8 22 22 28-14 6-22 14-22 28v34c0 20-8 30-30 30" stroke-width="18"/>
+	<path d="M98 72v96M98 120h40M98 168h40" stroke-width="14"/>
+	<circle cx="98" cy="66" r="14" fill="#000" stroke="none"/>
+	<rect x="140" y="108" width="40" height="24" rx="8" fill="#000" stroke="none"/>
+	<rect x="140" y="156" width="40" height="24" rx="8" fill="#000" stroke="none"/>
+</svg>

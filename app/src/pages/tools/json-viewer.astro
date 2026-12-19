@@ -1,0 +1,373 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import { Icon } from "astro-icon/components";
+import "../../styles/json-viewer.css";
+
+// Search and sharing. The title is the browser tab and the Google result; the
+// bar says "JSON Viewer".
+const pageTitle = "JSON Viewer: Format, Fix & Explore JSON as a Tree or Table";
+const pageDescription =
+	"Paste or open JSON to format it, fix common errors, and explore it as a tree or a table. Free, works offline, and your data never leaves your browser.";
+const pageUrl = new URL("/tools/json-viewer/", Astro.site).href;
+
+// Questions at the foot of the How to use page, also given to search engines as
+// FAQ data. Plain text: each answer is used as it is in both places.
+const faq = [
+	{
+		q: "How do I format JSON?",
+		a: "Paste it, open a file or drop one on the page. JSON squeezed onto one line is formatted straight away. To change the indent, pick 2 spaces, 4 spaces or tabs next to Format; Minify puts it back on one line.",
+	},
+	{
+		q: "My JSON has an error. Can it be fixed?",
+		a: "The error is shown with its line and column and what's wrong, in plain words. Fix it repairs the usual mistakes: trailing commas, comments, single or curly quotes, keys without quotes, Python's True, False and None, and one object per line. Each change is highlighted, and Ctrl+Z undoes it.",
+	},
+	{
+		q: "How do I see JSON as a table?",
+		a: "Open the Table view. It shows the largest list in your JSON, one row per item and one column per key. Nested lists and objects show as chips: click one to open it as a table of its own. To show another part, choose View as table on it in the tree.",
+	},
+	{
+		q: "Is my data uploaded anywhere?",
+		a: "No. Everything happens in your browser, and nothing is sent to a server. Your JSON is kept in this browser so it's there when you come back; each tab keeps its own.",
+	},
+	{
+		q: "Will it handle big files and big numbers?",
+		a: "Yes. Files of tens of megabytes are read in the background, and the tree and table only draw what's on screen. Long numbers such as 64-bit IDs keep every digit, where many tools round them.",
+	},
+	{
+		q: "Does it work offline?",
+		a: "Yes. Install it as an app (on iPhone: Share, then Add to Home Screen) and it opens without an internet connection.",
+	},
+];
+
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "WebApplication",
+			name: "JSON Viewer",
+			url: pageUrl,
+			description: pageDescription,
+			image: new URL("og.png", pageUrl).href,
+			applicationCategory: "DeveloperApplication",
+			operatingSystem: "Any",
+			browserRequirements: "Requires a modern web browser",
+			isAccessibleForFree: true,
+			offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+			featureList: [
+				"Format and minify JSON",
+				"Clear error messages with line and column",
+				"Fix common JSON mistakes automatically",
+				"Tree view with paths and editing",
+				"Table view with sorting and nested tables",
+				"Keeps big numbers exact",
+				"Works offline; data stays in your browser",
+			],
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name: "Home", item: new URL("/", Astro.site).href },
+				{ "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools/", Astro.site).href },
+				{ "@type": "ListItem", position: 3, name: "JSON Viewer", item: pageUrl },
+			],
+		},
+		{
+			"@type": "FAQPage",
+			mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+		},
+	],
+};
+---
+
+<ToolLayout title={pageTitle} tool="JSON Viewer" description={pageDescription} class="jv is-loading" data-jv data-screen="work" data-view="tree" data-side="tree">
+	<script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+	<li slot="trail" class="tb-crumb tb-crumb-sub" data-help-only hidden><span>How to use</span></li>
+
+	<Fragment slot="actions">
+		<button type="button" class="tb-icon-btn" data-action="open" aria-label="Open a file (Ctrl+O)" title="Open a file (Ctrl+O)">
+			<Icon name="fa6-solid:folder-open" aria-hidden="true" />
+		</button>
+		<button type="button" class="tb-icon-btn" data-action="paste" aria-label="Paste from clipboard" title="Paste from clipboard">
+			<Icon name="fa6-solid:paste" aria-hidden="true" />
+		</button>
+		<button type="button" class="tb-icon-btn" data-action="bar-more" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false">
+			<Icon name="bar/more" aria-hidden="true" />
+		</button>
+		<button type="button" class="tb-icon-btn" data-action="help" aria-pressed="false" aria-label="How to use (?)" title="How to use (?)">
+			<Icon name="bar/help" aria-hidden="true" />
+		</button>
+	</Fragment>
+
+	<input type="file" accept=".json,.jsonl,.ndjson,.geojson,.txt,.log,application/json,text/plain" data-file hidden />
+
+	<!-- ============ Work: the text beside the tree or table ============ -->
+	<section class="jv-work" data-work aria-labelledby="jv-title">
+		<h1 id="jv-title" class="sr-only">JSON Viewer</h1>
+		<div class="jv-tabs" role="tablist" aria-label="View">
+			<button type="button" role="tab" data-view-tab="text" aria-selected="false"><Icon name="fa6-solid:code" aria-hidden="true" /> Text</button>
+			<button type="button" role="tab" data-view-tab="tree" aria-selected="true"><Icon name="fa6-solid:sitemap" aria-hidden="true" /> Tree</button>
+			<button type="button" role="tab" data-view-tab="table" aria-selected="false"><Icon name="fa6-solid:table" aria-hidden="true" /> Table</button>
+		</div>
+
+		<div class="jv-panes" data-panes>
+			<!-- Text -->
+			<section class="jv-pane jv-pane-text" data-pane="text" aria-label="Text">
+				<div class="jv-toolbar">
+					<div class="jv-group">
+						<button type="button" class="jv-tool" data-action="format" title="Format (Shift+Alt+F)"><Icon name="fa6-solid:align-left" aria-hidden="true" /><span>Format</span></button>
+						<label class="jv-select-wrap" title="Indent">
+							<span class="sr-only">Indent</span>
+							<select data-indent class="jv-select">
+								<option value="2">2 spaces</option>
+								<option value="4">4 spaces</option>
+								<option value="tab">Tabs</option>
+							</select>
+						</label>
+					</div>
+					<button type="button" class="jv-tool" data-action="minify" title="Minify: put it on one line (Shift+Alt+M)"><Icon name="fa6-solid:compress" aria-hidden="true" /><span>Minify</span></button>
+					<button type="button" class="jv-tool" data-action="wrap" aria-pressed="false" title="Wrap long lines"><Icon name="fa6-solid:arrow-turn-down" aria-hidden="true" /><span>Wrap</span></button>
+					<span class="jv-spacer"></span>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="undo" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)"><Icon name="fa6-solid:rotate-left" aria-hidden="true" /></button>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="redo" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)"><Icon name="fa6-solid:rotate-right" aria-hidden="true" /></button>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="text-more" aria-label="More text tools" title="More text tools" aria-haspopup="menu" aria-expanded="false"><Icon name="fa6-solid:ellipsis" aria-hidden="true" /></button>
+				</div>
+				<div class="jv-banner" data-banner role="status" hidden>
+					<Icon name="fa6-solid:circle-exclamation" class="jv-banner-icon" aria-hidden="true" />
+					<p data-banner-text></p>
+					<div class="jv-banner-actions">
+						<button type="button" class="jv-btn jv-btn-small" data-action="goto-error" hidden>Show me</button>
+						<button type="button" class="jv-btn jv-btn-small jv-btn-primary" data-action="fix" hidden><Icon name="fa6-solid:wand-magic-sparkles" aria-hidden="true" /> Fix it</button>
+						<button type="button" class="jv-btn jv-btn-small jv-btn-primary" data-action="unwrap" hidden>Unwrap it</button>
+					</div>
+				</div>
+				<div class="jv-editor" data-editor></div>
+			</section>
+
+			<div class="jv-split" data-split role="separator" aria-orientation="vertical" aria-label="Resize the text and the view beside it" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" tabindex="0"></div>
+
+			<!-- Tree -->
+			<section class="jv-pane jv-pane-tree" data-pane="tree" aria-label="Tree">
+				<div class="jv-toolbar">
+					<div class="jv-switch" role="tablist" aria-label="View beside the text">
+						<button type="button" role="tab" data-view-tab="tree" aria-selected="true"><Icon name="fa6-solid:sitemap" aria-hidden="true" /> Tree</button>
+						<button type="button" role="tab" data-view-tab="table" aria-selected="false"><Icon name="fa6-solid:table" aria-hidden="true" /> Table</button>
+					</div>
+					<span class="jv-spacer"></span>
+					<button type="button" class="jv-tool" data-action="expand-all" title="Open everything"><Icon name="fa6-solid:angles-down" aria-hidden="true" /><span>Open all</span></button>
+					<button type="button" class="jv-tool" data-action="collapse-all" title="Close everything"><Icon name="fa6-solid:angles-up" aria-hidden="true" /><span>Close all</span></button>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="level" aria-label="Open a number of levels" title="Open a number of levels" aria-haspopup="menu" aria-expanded="false"><Icon name="fa6-solid:layer-group" aria-hidden="true" /></button>
+				</div>
+				<p class="jv-stale-note">Showing the last version without errors.</p>
+				<nav class="jv-crumbs" data-tree-crumbs aria-label="Showing only" hidden></nav>
+				<div class="jv-empty" data-empty-hint>
+					<p><strong>Paste JSON into the text</strong>, or drop a file anywhere on the page.</p>
+					<div class="jv-empty-actions">
+						<button type="button" class="jv-btn jv-btn-primary" data-action="open"><Icon name="fa6-solid:folder-open" aria-hidden="true" /> Open a file</button>
+						<button type="button" class="jv-btn" data-action="sample">Try the sample</button>
+						<button type="button" class="jv-btn" data-action="url">Open from a web address</button>
+					</div>
+				</div>
+				<div class="jv-tree" data-tree aria-label="JSON tree"></div>
+				<div class="jv-selbar" data-selbar hidden>
+					<label class="jv-select-wrap jv-path-style">
+						<span class="sr-only">Path style</span>
+						<select class="jv-select" data-path-style></select>
+					</label>
+					<code class="jv-path" data-path></code>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="copy-path" aria-label="Copy path (P)" title="Copy path (P)"><Icon name="fa6-solid:link" aria-hidden="true" /></button>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="copy-value" aria-label="Copy value (C)" title="Copy value (C)"><Icon name="fa6-solid:copy" aria-hidden="true" /></button>
+					<button type="button" class="jv-tool jv-tool-icon" data-action="node-menu" aria-label="Actions for this item" title="Edit, add, delete…" aria-haspopup="menu" aria-expanded="false"><Icon name="fa6-solid:ellipsis-vertical" aria-hidden="true" /></button>
+				</div>
+			</section>
+
+			<!-- Table -->
+			<section class="jv-pane jv-pane-table" data-pane="table" aria-label="Table">
+				<div class="jv-toolbar">
+					<div class="jv-switch" role="tablist" aria-label="View beside the text">
+						<button type="button" role="tab" data-view-tab="tree" aria-selected="false"><Icon name="fa6-solid:sitemap" aria-hidden="true" /> Tree</button>
+						<button type="button" role="tab" data-view-tab="table" aria-selected="true"><Icon name="fa6-solid:table" aria-hidden="true" /> Table</button>
+					</div>
+					<span class="jv-spacer"></span>
+					<button type="button" class="jv-tool" data-table-flatten aria-pressed="false" title="Show nested objects as columns, like address.city"><Icon name="fa6-solid:diagram-project" aria-hidden="true" /><span>Flatten</span></button>
+					<button type="button" class="jv-tool" data-table-columns aria-haspopup="menu" aria-expanded="false" title="Show, hide and order columns"><Icon name="fa6-solid:table-columns" aria-hidden="true" /><span>Columns</span></button>
+				</div>
+				<p class="jv-stale-note">Showing the last version without errors.</p>
+				<div class="jv-table-head">
+					<nav class="jv-crumbs jv-crumbs-plain" data-table-crumbs aria-label="Table of"></nav>
+					<span class="jv-table-count" data-table-count></span>
+				</div>
+				<div class="jv-empty" data-empty-hint>
+					<p><strong>Paste JSON into the text</strong>, or drop a file anywhere on the page.</p>
+					<div class="jv-empty-actions">
+						<button type="button" class="jv-btn jv-btn-primary" data-action="open"><Icon name="fa6-solid:folder-open" aria-hidden="true" /> Open a file</button>
+						<button type="button" class="jv-btn" data-action="sample">Try the sample</button>
+						<button type="button" class="jv-btn" data-action="url">Open from a web address</button>
+					</div>
+				</div>
+				<div class="jv-table" data-table aria-label="JSON table"></div>
+			</section>
+		</div>
+
+		<footer class="jv-status">
+			<span class="jv-status-state" data-status-state>Empty</span>
+			<span class="jv-status-info" data-status-info></span>
+			<button type="button" class="jv-status-warn" data-status-warn hidden></button>
+			<span class="jv-spacer"></span>
+			<span class="jv-status-saved" data-status-saved></span>
+		</footer>
+	</section>
+
+	<!-- ============ How to use: its own page (#help), opened from the ? in the bar ============ -->
+	<section class="jv-help" data-help-view aria-labelledby="jv-help-title">
+		<header class="jv-help-head">
+			<h1 id="jv-help-title" tabindex="-1">How to use</h1>
+			<p class="jv-help-lead">Open some JSON, read it as a tree or a table, and fix or change it in either place.</p>
+			<p class="jv-help-private">
+				<Icon name="fa6-solid:shield-halved" aria-hidden="true" />
+				<span>Your JSON never leaves this device. <span data-storage-line></span> Each browser tab keeps its own.</span>
+			</p>
+		</header>
+
+		<h2 class="jv-help-section">Step by step</h2>
+		<ol class="jv-guide">
+			<li>
+				<h3>Bring in some JSON</h3>
+				<p>Open a file, drop one on the page, paste it, or type it into the text. You can also open a web address, if the site lets other pages read it.</p>
+				<p>JSON squeezed onto one line is formatted for you. JSON written inside a string (<code>"&#123;\"id\":1&#125;"</code>, as logs show it) is unwrapped, and one object per line (JSON Lines) becomes a list.</p>
+			</li>
+			<li>
+				<h3>Fix errors</h3>
+				<p>An error shows above the text with its line, column and what's wrong. <em>Show me</em> jumps to it. <em>Fix it</em> repairs trailing commas, comments, single and curly quotes, keys without quotes and Python's <code>True</code> and <code>None</code>, then highlights what it changed.</p>
+				<p>While the text has an error, the tree and table keep showing the last version that worked.</p>
+			</li>
+			<li>
+				<h3>Explore the tree</h3>
+				<p>Click ▸ to open a branch, or use <em>Open all</em>, <em>Close all</em> and the levels button. Clicking an item highlights it in the text, and moving the cursor in the text finds it in the tree.</p>
+				<p>The bar at the bottom shows the item's path; copy it as JavaScript, JSONPath, jq or a JSON Pointer. Dates, links and colours get a little preview. Text that holds JSON gets an <em>Expand</em> button.</p>
+			</li>
+			<li>
+				<h3>Change things</h3>
+				<p>Double-click an item, or use <span aria-hidden="true">⋮</span>, to edit it, change its type, add an item, duplicate or delete it. Every change goes into the text, so <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes it.</p>
+			</li>
+			<li>
+				<h3>Read it as a table</h3>
+				<p>The table shows the biggest list in your JSON. Choose <em>View as table</em> on anything in the tree to show that instead. Click a column to sort it; drag a column to move it, and its edge to resize it. <em>Flatten</em> turns nested objects into columns like <code>address.city</code>, and a chip such as <code>[3]</code> opens what's inside.</p>
+			</li>
+		</ol>
+
+		<h2 class="jv-help-section">Shortcuts</h2>
+		<div class="jv-key-groups">
+			<section class="jv-key-card" aria-labelledby="jv-keys-any">
+				<h3 class="jv-keys-title" id="jv-keys-any">Anywhere</h3>
+				<dl class="jv-keys">
+					<div><dt><kbd>Ctrl</kbd><kbd>O</kbd></dt><dd>Open a file</dd></div>
+					<div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Text, tree, table</dd></div>
+					<div><dt><kbd>?</kbd></dt><dd>This page</dd></div>
+				</dl>
+			</section>
+			<section class="jv-key-card" aria-labelledby="jv-keys-text">
+				<h3 class="jv-keys-title" id="jv-keys-text">In the text</h3>
+				<dl class="jv-keys">
+					<div><dt><kbd>Shift</kbd><kbd>Alt</kbd><kbd>F</kbd></dt><dd>Format</dd></div>
+					<div><dt><kbd>Shift</kbd><kbd>Alt</kbd><kbd>M</kbd></dt><dd>Minify</dd></div>
+					<div><dt><kbd>Ctrl</kbd><kbd>F</kbd></dt><dd>Find and replace</dd></div>
+					<div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>[</kbd></dt><dd>Fold a block<small><kbd>]</kbd> unfolds it</small></dd></div>
+					<div><dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>Undo<small><kbd>Ctrl</kbd> <kbd>Y</kbd> redoes</small></dd></div>
+					<div><dt><kbd>Esc</kbd> then <kbd>Tab</kbd></dt><dd>Leave the text</dd></div>
+				</dl>
+			</section>
+			<section class="jv-key-card" aria-labelledby="jv-keys-tree">
+				<h3 class="jv-keys-title" id="jv-keys-tree">In the tree</h3>
+				<dl class="jv-keys">
+					<div><dt><kbd class="jv-kbd-arrow">↑</kbd><kbd class="jv-kbd-arrow">↓</kbd></dt><dd>Move</dd></div>
+					<div><dt><kbd class="jv-kbd-arrow">←</kbd><kbd class="jv-kbd-arrow">→</kbd></dt><dd>Close / open</dd></div>
+					<div><dt><kbd>*</kbd></dt><dd>Open everything inside</dd></div>
+					<div><dt><kbd>Enter</kbd></dt><dd>Edit</dd></div>
+					<div><dt><kbd>A</kbd> <kbd>D</kbd> <kbd>Del</kbd></dt><dd>Add, duplicate, delete</dd></div>
+					<div><dt><kbd>F</kbd> <kbd>T</kbd></dt><dd>Show only this, view as table</dd></div>
+					<div><dt><kbd>C</kbd> <kbd>P</kbd></dt><dd>Copy value, copy path</dd></div>
+				</dl>
+			</section>
+			<section class="jv-key-card" aria-labelledby="jv-keys-table">
+				<h3 class="jv-keys-title" id="jv-keys-table">In the table</h3>
+				<dl class="jv-keys">
+					<div><dt><kbd class="jv-kbd-arrow">↑</kbd><kbd class="jv-kbd-arrow">↓</kbd></dt><dd>Move between rows</dd></div>
+					<div><dt><kbd>Backspace</kbd></dt><dd>Back to the table above</dd></div>
+				</dl>
+			</section>
+		</div>
+	<section class="jv-faq" aria-labelledby="jv-faq-title">
+		<h2 id="jv-faq-title" class="jv-help-section">Questions</h2>
+		{
+			faq.map(({ q, a }) => (
+				<details>
+					<summary>{q}</summary>
+					<p>{a}</p>
+				</details>
+			))
+		}
+	</section>
+
+		<p class="jv-help-foot">Press <kbd>?</kbd> to open or close this page, or <kbd>Esc</kbd> to leave it.</p>
+		<p class="jv-help-foot"><button type="button" class="jv-btn" data-action="close-help">Back to JSON Viewer</button></p>
+	</section>
+
+	<!-- ============ Dialogs, menus and messages ============ -->
+	<dialog class="jv-dialog" data-edit-dialog aria-labelledby="jv-edit-title">
+		<form method="dialog" data-edit-form>
+			<h2 id="jv-edit-title" data-edit-title>Edit</h2>
+			<div class="jv-field" data-edit-key-row>
+				<label for="jv-edit-key">Key</label>
+				<input id="jv-edit-key" type="text" autocomplete="off" spellcheck="false" data-edit-key />
+			</div>
+			<div class="jv-field">
+				<label for="jv-edit-type">Type</label>
+				<select id="jv-edit-type" class="jv-select" data-edit-type>
+					<option value="string">Text</option>
+					<option value="number">Number</option>
+					<option value="true">true</option>
+					<option value="false">false</option>
+					<option value="null">null</option>
+					<option value="object">Object { }</option>
+					<option value="array">List [ ]</option>
+				</select>
+			</div>
+			<div class="jv-field" data-edit-value-row>
+				<label for="jv-edit-value">Value</label>
+				<textarea id="jv-edit-value" rows="3" autocomplete="off" spellcheck="false" data-edit-value></textarea>
+			</div>
+			<p class="jv-dialog-note" data-edit-note hidden></p>
+			<p class="jv-dialog-error" data-edit-error role="alert" hidden></p>
+			<div class="jv-dialog-actions">
+				<button type="button" class="jv-btn" data-dialog-close>Cancel</button>
+				<button type="submit" class="jv-btn jv-btn-primary" value="save">Save</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog class="jv-dialog" data-url-dialog aria-labelledby="jv-url-title">
+		<form method="dialog" data-url-form>
+			<h2 id="jv-url-title">Open from a web address</h2>
+			<div class="jv-field">
+				<label for="jv-url">Address</label>
+				<input id="jv-url" type="url" placeholder="https://example.com/data.json" autocomplete="url" spellcheck="false" data-url-input />
+			</div>
+			<p class="jv-dialog-note">Your browser fetches it directly. It only works when the site lets other pages read it.</p>
+			<p class="jv-dialog-error" data-url-error role="alert" hidden></p>
+			<div class="jv-dialog-actions">
+				<button type="button" class="jv-btn" data-dialog-close>Cancel</button>
+				<button type="submit" class="jv-btn jv-btn-primary" value="open">Open</button>
+			</div>
+		</form>
+	</dialog>
+
+	<div class="jv-drop" data-drop hidden><p><Icon name="fa6-solid:file-arrow-up" aria-hidden="true" /> Drop to open</p></div>
+	<div class="jv-busy" data-busy role="status" hidden><span class="jv-spinner" aria-hidden="true"></span><span data-busy-text></span></div>
+	<div class="jv-toasts" data-toasts aria-live="polite"></div>
+</ToolLayout>
+
+<script>
+	import { initJsonViewer } from "../../scripts/json/main.js";
+	initJsonViewer(document.querySelector("[data-jv]"));
+</script>

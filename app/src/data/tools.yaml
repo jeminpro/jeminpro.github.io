@@ -16,3 +16,10 @@ tools:
     app:
       short_name: Rehearsal
       color: "#d35244"
+  - name: JSON Viewer
+    path: /tools/json-viewer/
+    description: Format, fix and explore JSON as a tree or a table, right in your browser.
+    image: json-viewer
+    app:
+      short_name: JSON
+      color: "#2f6f9f"
