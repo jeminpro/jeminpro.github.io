@@ -334,6 +334,30 @@
 	outline: none;
 }
 
+/* One panel full width: the other one and the splitter step aside. */
+.jv[data-full="text"] .jv-panes,
+.jv[data-full="side"] .jv-panes {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.jv[data-full="text"] .jv-split,
+.jv[data-full="text"] .jv-pane-tree,
+.jv[data-full="text"] .jv-pane-table,
+.jv[data-full="side"] .jv-split,
+.jv[data-full="side"] .jv-pane-text {
+	display: none;
+}
+
+.jv[data-full="side"] .jv-pane-tree,
+.jv[data-full="side"] .jv-pane-table {
+	grid-column: 1;
+}
+
+.jv-full-btn[aria-pressed="false"] .jv-ico-compress,
+.jv-full-btn[aria-pressed="true"] .jv-ico-expand {
+	display: none;
+}
+
 /* Phone and narrow windows: one pane at a time, picked with tabs. */
 @media (max-width: 899px) {
 	.jv-tabs {
@@ -368,7 +392,8 @@
 	}
 
 	.jv-split,
-	.jv-switch {
+	.jv-switch,
+	.jv-full-btn {
 		display: none !important;
 	}
 

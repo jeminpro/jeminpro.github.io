@@ -94,7 +94,7 @@ function startWorker() {
 export async function initJsonViewer(root) {
 	const $ = (sel) => root.querySelector(sel);
 	const $$ = (sel) => [...root.querySelectorAll(sel)];
-	const prefs = { indent: "  ", wrap: false, split: 0.5, pathStyle: "js", ...loadPrefs() };
+	const prefs = { indent: "  ", wrap: false, split: 0.5, full: "", pathStyle: "js", ...loadPrefs() };
 	const ask = startWorker();
 	const shell = toolShell();
 	const phone = window.matchMedia("(max-width: 899px)");
@@ -197,8 +197,29 @@ export async function initJsonViewer(root) {
 		else if (screen === "help") setScreen(screenBeforeHelp);
 	});
 
+	/** Show one panel across the whole width ("text" or "side"), or both (""). Wide screens only. */
+	function setFull(next, { save = true } = {}) {
+		prefs.full = next === "text" || next === "side" ? next : "";
+		if (prefs.full) root.dataset.full = prefs.full;
+		else delete root.dataset.full;
+		for (const btn of $$(".jv-full-btn")) {
+			const on = btn.dataset.action === `full-${prefs.full}`;
+			const what = btn.dataset.action === "full-text" ? "Text" : btn.closest("[data-pane]").dataset.pane === "table" ? "Table" : "Tree";
+			const key = btn.dataset.action === "full-text" ? "[" : "]";
+			const label = on ? `Show both panels (${key})` : `${what} full width (${key})`;
+			btn.setAttribute("aria-pressed", on ? "true" : "false");
+			btn.setAttribute("aria-label", label);
+			btn.title = label;
+		}
+		ensureViews();
+		if (save) savePrefs(prefs);
+	}
+	const toggleFull = (which) => setFull(prefs.full === which ? "" : which);
+
 	function setView(next, { save = true } = {}) {
 		view = next;
+		// Asking for the hidden panel brings it back.
+		if (save && !phone.matches && ((prefs.full === "text" && next !== "text") || (prefs.full === "side" && next === "text"))) setFull("");
 		if (next === "tree" || next === "table") side = next;
 		root.dataset.view = view;
 		root.dataset.side = side;
@@ -215,7 +236,8 @@ export async function initJsonViewer(root) {
 	function visible(pane) {
 		if (screen !== "work") return false;
 		if (phone.matches) return view === pane;
-		return pane === "text" || side === pane;
+		if (pane === "text") return prefs.full !== "side";
+		return side === pane && prefs.full !== "text";
 	}
 
 	function ensureViews() {
@@ -984,6 +1006,8 @@ export async function initJsonViewer(root) {
 		url: openUrlDialog,
 		help: () => (screen === "help" ? closeHelp() : openHelp()),
 		"close-help": closeHelp,
+		"full-text": () => toggleFull("text"),
+		"full-side": () => toggleFull("side"),
 		format: () => formatText(),
 		minify: () => formatText({ indent: "" }),
 		fix: fixText,
@@ -1053,6 +1077,9 @@ export async function initJsonViewer(root) {
 		} else if (e.key === "Escape" && screen === "help") {
 			e.preventDefault();
 			closeHelp();
+		} else if (screen === "work" && !phone.matches && (e.key === "[" || e.key === "]")) {
+			e.preventDefault();
+			toggleFull(e.key === "[" ? "text" : "side");
 		} else if (screen === "work" && ["1", "2", "3"].includes(e.key)) {
 			e.preventDefault();
 			const v = ["text", "tree", "table"][Number(e.key) - 1];
@@ -1065,6 +1092,7 @@ export async function initJsonViewer(root) {
 	// ---------- Start ----------
 
 	setScreen("work");
+	setFull(prefs.full, { save: false });
 	setView(phone.matches ? "text" : "tree", { save: false });
 	session = await openSession().catch(() => null);
 	if (!session || session.status === "blocked") {

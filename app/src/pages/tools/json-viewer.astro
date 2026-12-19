@@ -131,6 +131,7 @@ const structuredData = {
 					<button type="button" class="jv-tool jv-tool-icon" data-action="undo" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)"><Icon name="fa6-solid:rotate-left" aria-hidden="true" /></button>
 					<button type="button" class="jv-tool jv-tool-icon" data-action="redo" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)"><Icon name="fa6-solid:rotate-right" aria-hidden="true" /></button>
 					<button type="button" class="jv-tool jv-tool-icon" data-action="text-more" aria-label="More text tools" title="More text tools" aria-haspopup="menu" aria-expanded="false"><Icon name="fa6-solid:ellipsis" aria-hidden="true" /></button>
+					<button type="button" class="jv-tool jv-tool-icon jv-full-btn" data-action="full-text" aria-pressed="false" aria-label="Text full width ([)" title="Text full width ([)"><Icon name="fa6-solid:expand" class="jv-ico-expand" aria-hidden="true" /><Icon name="fa6-solid:compress" class="jv-ico-compress" aria-hidden="true" /></button>
 				</div>
 				<div class="jv-banner" data-banner role="status" hidden>
 					<Icon name="fa6-solid:circle-exclamation" class="jv-banner-icon" aria-hidden="true" />
@@ -157,6 +158,7 @@ const structuredData = {
 					<button type="button" class="jv-tool" data-action="expand-all" title="Open everything"><Icon name="fa6-solid:angles-down" aria-hidden="true" /><span>Open all</span></button>
 					<button type="button" class="jv-tool" data-action="collapse-all" title="Close everything"><Icon name="fa6-solid:angles-up" aria-hidden="true" /><span>Close all</span></button>
 					<button type="button" class="jv-tool jv-tool-icon" data-action="level" aria-label="Open a number of levels" title="Open a number of levels" aria-haspopup="menu" aria-expanded="false"><Icon name="fa6-solid:layer-group" aria-hidden="true" /></button>
+					<button type="button" class="jv-tool jv-tool-icon jv-full-btn" data-action="full-side" aria-pressed="false" aria-label="Tree full width (])" title="Tree full width (])"><Icon name="fa6-solid:expand" class="jv-ico-expand" aria-hidden="true" /><Icon name="fa6-solid:compress" class="jv-ico-compress" aria-hidden="true" /></button>
 				</div>
 				<p class="jv-stale-note">Showing the last version without errors.</p>
 				<nav class="jv-crumbs" data-tree-crumbs aria-label="Showing only" hidden></nav>
@@ -191,6 +193,7 @@ const structuredData = {
 					<span class="jv-spacer"></span>
 					<button type="button" class="jv-tool" data-table-flatten aria-pressed="false" title="Show nested objects as columns, like address.city"><Icon name="fa6-solid:diagram-project" aria-hidden="true" /><span>Flatten</span></button>
 					<button type="button" class="jv-tool" data-table-columns aria-haspopup="menu" aria-expanded="false" title="Show, hide and order columns"><Icon name="fa6-solid:table-columns" aria-hidden="true" /><span>Columns</span></button>
+					<button type="button" class="jv-tool jv-tool-icon jv-full-btn" data-action="full-side" aria-pressed="false" aria-label="Table full width (])" title="Table full width (])"><Icon name="fa6-solid:expand" class="jv-ico-expand" aria-hidden="true" /><Icon name="fa6-solid:compress" class="jv-ico-compress" aria-hidden="true" /></button>
 				</div>
 				<p class="jv-stale-note">Showing the last version without errors.</p>
 				<div class="jv-table-head">
@@ -263,6 +266,7 @@ const structuredData = {
 				<dl class="jv-keys">
 					<div><dt><kbd>Ctrl</kbd><kbd>O</kbd></dt><dd>Open a file</dd></div>
 					<div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Text, tree, table</dd></div>
+					<div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Text or tree/table full width<small>Press again for both</small></dd></div>
 					<div><dt><kbd>?</kbd></dt><dd>This page</dd></div>
 				</dl>
 			</section>
